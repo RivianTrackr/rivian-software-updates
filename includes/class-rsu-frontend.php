@@ -295,7 +295,7 @@ class RSU_Frontend {
 
 					<?php if ( $date_noticed ) : ?>
 						<span class="rsu-date rsu-date--noticed">
-							<span class="rsu-date__label">First noticed</span>
+							<span class="rsu-date__label">Early access since</span>
 							<time datetime="<?php echo esc_attr( $date_noticed ); ?>">
 								<?php echo esc_html( RSU_Dates::format( $date_noticed ) ); ?>
 							</time>
@@ -486,7 +486,7 @@ class RSU_Frontend {
 		$noticed  = get_post_meta( $post_id, '_rsu_date_noticed', true );
 		$meta     = array();
 		if ( $noticed ) {
-			$meta[] = 'First noticed: ' . RSU_Dates::format( $noticed );
+			$meta[] = 'Early access since: ' . RSU_Dates::format( $noticed );
 		}
 		$meta[] = $released ? 'Released: ' . RSU_Dates::format( $released ) : 'Public release: TBD';
 		$out   .= '<p>' . esc_html( implode( ' · ', $meta ) ) . '</p>' . "\n";

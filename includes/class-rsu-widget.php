@@ -189,7 +189,7 @@ class RSU_Widget extends WP_Widget {
 			<span class="rsu-widget-latest__dates">
 				<?php if ( '' !== $noticed_display ) : ?>
 					<span class="rsu-widget-latest__meta">
-						<span class="rsu-widget-latest__meta-label">First noticed</span>
+						<span class="rsu-widget-latest__meta-label">Early access since</span>
 						<span class="rsu-widget-latest__meta-value"><?php echo esc_html( $noticed_display ); ?></span>
 					</span>
 				<?php endif; ?>
