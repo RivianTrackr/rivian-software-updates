@@ -145,7 +145,7 @@ class RSU_Shortcode {
 					<p class="rsu-history__latest-version"><?php echo esc_html( $latest['version'] ); ?></p>
 					<p class="rsu-history__latest-meta">
 						<?php
-						echo esc_html( ( $latest['released'] ? 'Released ' : 'First noticed ' ) . date_i18n( 'F j, Y', $latest['when'] ) );
+						echo esc_html( ( $latest['released'] ? 'Released ' : 'In early access since ' ) . date_i18n( 'F j, Y', $latest['when'] ) );
 						if ( $latest['vehicle_labels'] ) {
 							echo ' &middot; ' . esc_html( $this->join_and( $latest['vehicle_labels'] ) );
 						}
@@ -173,7 +173,7 @@ class RSU_Shortcode {
 								<a class="rsu-history__version" href="<?php echo esc_url( $release['permalink'] ); ?>"><?php echo esc_html( $release['version'] ); ?></a>
 								<span class="rsu-history__fixes"><?php echo $release['fixes'] ? esc_html( sprintf( '%d hotfix%s', $release['fixes'], 1 === $release['fixes'] ? '' : 'es' ) ) : ''; ?></span>
 								<span class="rsu-history__vehicles"><?php echo esc_html( implode( ', ', $release['vehicle_labels'] ) ); ?></span>
-								<time class="rsu-history__date" datetime="<?php echo esc_attr( gmdate( 'Y-m-d', $release['when'] ) ); ?>"<?php echo $release['released'] ? '' : ' title="First noticed"'; ?>><?php echo esc_html( date_i18n( 'M j', $release['when'] ) ); ?></time>
+								<time class="rsu-history__date" datetime="<?php echo esc_attr( gmdate( 'Y-m-d', $release['when'] ) ); ?>"<?php echo $release['released'] ? '' : ' title="Early access"'; ?>><?php echo esc_html( date_i18n( 'M j', $release['when'] ) ); ?></time>
 							</li>
 						<?php endforeach; ?>
 					</ul>

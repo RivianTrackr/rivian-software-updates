@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.41.3] - 2026-12-11
+
+### Changed
+- **"First noticed" now reads "Early access since"** on release pages, the feed copy and the latest-update widget, and "In early access since" on the updates list, so readers know what the date means. The admin field keeps its name.
+
 ## [2.41.2] - 2026-12-11
 
 ### Fixed
