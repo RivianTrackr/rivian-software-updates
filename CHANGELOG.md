@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.41.2] - 2026-12-11
+
+### Fixed
+- **Single-vehicle release pages.** When the bar holds only the Sections dropdown, the dropdown now sits on the left instead of floating right over an empty gap, and the first section heading gets the same 24px of room below the bar's line as multi-vehicle posts.
+
 ## [2.41.1] - 2026-11-26
 
 ### Fixed
