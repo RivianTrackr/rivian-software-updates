@@ -416,6 +416,11 @@
 	display: none;
 }
 
+/* With one vehicle the dropdown is the only control, so it starts the bar. */
+.rsu-jump-wrap:first-child {
+	margin-inline-start: 0;
+}
+
 .rsu-jump {
 	display: block;
 	width: 100%;
@@ -448,6 +453,11 @@
 
 .rsu-panel--solo .rsu-panel__content {
 	padding-top: 0;
+}
+
+/* A single-vehicle post with the bar still needs room below its line. */
+.rsu-bar ~ .rsu-panel--solo .rsu-panel__content {
+	padding-top: 24px;
 }
 
 
