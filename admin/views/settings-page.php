@@ -72,7 +72,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 						<div class="rsu-vehicle-block" data-index="<?php echo esc_attr( $vi ); ?>">
 							<div class="rsu-vehicle-block__header">
 								<div class="rsu-vehicle-field" style="flex: 0 0 auto; padding-top: 18px;">
-									<span class="dashicons dashicons-move rsu-vehicle-drag" title="Drag to reorder" style="cursor:grab;color:#d2d2d7;font-size:16px;"></span>
+									<span class="dashicons dashicons-move rsu-vehicle-drag" title="Drag to reorder" style="cursor:grab;color:#e3e0d9;font-size:16px;"></span>
 									<input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[sort]"
 										class="rsu-vehicle-sort"
 										value="<?php echo esc_attr( $vi * 10 ); ?>" />
@@ -189,7 +189,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 					<div class="rsu-vehicle-block" data-index="__VI__">
 						<div class="rsu-vehicle-block__header">
 							<div class="rsu-vehicle-field" style="flex: 0 0 auto; padding-top: 18px;">
-								<span class="dashicons dashicons-move rsu-vehicle-drag" title="Drag to reorder" style="cursor:grab;color:#d2d2d7;font-size:16px;"></span>
+								<span class="dashicons dashicons-move rsu-vehicle-drag" title="Drag to reorder" style="cursor:grab;color:#e3e0d9;font-size:16px;"></span>
 								<input type="hidden" name="rsu_platforms[__VI__][sort]" class="rsu-vehicle-sort" value="0" />
 							</div>
 							<div class="rsu-vehicle-field" style="flex: 0 0 120px;">
@@ -555,7 +555,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 							autocomplete="off"
 							spellcheck="false"
 							value="<?php echo esc_attr( $settings['cf_zone_id'] ); ?>"
-							style="width: 320px; font-family: 'SF Mono', Monaco, Consolas, monospace;" />
+							style="width: 320px; font-family: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;" />
 					<?php endif; ?>
 				</div>
 			</div>
@@ -577,7 +577,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 							spellcheck="false"
 							placeholder="<?php echo $cache_has_token ? 'Saved &mdash; leave blank to keep' : 'Paste token'; ?>"
 							value=""
-							style="width: 320px; font-family: 'SF Mono', Monaco, Consolas, monospace;" />
+							style="width: 320px; font-family: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;" />
 						<?php if ( $cache_has_token ) : ?>
 							<label style="display:block;margin-top:8px;font-size:13px;">
 								<input type="checkbox" name="rsu_settings[cf_api_token_clear]" value="1" />
@@ -687,7 +687,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 	function startVehicleDrag(item, startY) {
 		var rect = item.getBoundingClientRect();
 		var placeholder = document.createElement('div');
-		placeholder.style.cssText = 'height:' + rect.height + 'px;border:2px dashed #d2d2d7;border-radius:12px;margin-bottom:16px;background:#f5f5f7;';
+		placeholder.style.cssText = 'height:' + rect.height + 'px;border:2px dashed #e3e0d9;border-radius:12px;margin-bottom:16px;background:#f6f5f2;';
 
 		item.style.position = 'fixed';
 		item.style.top = rect.top + 'px';
