@@ -2,6 +2,15 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.41.4] - 2026-12-14
+
+### Changed
+- **Admin in the gold look.** The release editor, import dialog and settings screens drop the old Apple blue for the tire guide admin palette: gold buttons with ink text, brass for gold used as text, warm paper surfaces.
+- **Release page dates** are mono 12px with 13px labels, like the other plugins' meta lines.
+- **No arrow** on the hotfix banner's "Full release notes" link.
+- **Print styles** use brass instead of blue.
+- **iPhone mono font.** Admin mono stacks start with `ui-monospace`.
+
 ## [2.41.3] - 2026-12-11
 
 ### Changed
