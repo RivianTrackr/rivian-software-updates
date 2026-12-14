@@ -229,7 +229,6 @@ class RSU_Frontend {
 						</span>
 						<a class="rsu-hotfix-banner__link" href="<?php echo esc_url( $parent_link['url'] ); ?>">
 							Full <?php echo esc_html( $parent_link['title'] ); ?> release notes
-							<span aria-hidden="true">&rarr;</span>
 						</a>
 					<?php else : ?>
 						<span class="rsu-hotfix-banner__text">Patch release</span>
