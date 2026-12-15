@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.42.2] - 2026-12-15
+
+### Changed
+- **Admin table headers in sentence case.** The generations table in vehicle settings drops the uppercase and tracking. Nothing visible to owners.
+
 ## [2.42.1] - 2026-12-15
 
 ### Changed
