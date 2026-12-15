@@ -533,3 +533,37 @@
         gap: 10px;
     }
 }
+
+/* Row controls: WordPress core link and button styles turned these blue. */
+.rsu-settings-wrap .rsu-remove-btn {
+    color: var(--rsu-text-muted, #686b71);
+    border-radius: 6px;
+    min-width: 32px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: none;
+}
+.rsu-settings-wrap .rsu-remove-btn:hover,
+.rsu-settings-wrap .rsu-remove-btn:focus {
+    color: #c4281c;
+    background: #ffe5e5;
+}
+.wp-core-ui .rsu-settings-wrap .rsu-add-generation,
+.wp-core-ui .rsu-settings-wrap #rsu-add-vehicle {
+    background: #fff;
+    color: var(--rsu-text, #1a1c20);
+    border: 1px solid var(--rsu-border, #e3e0d9);
+    border-radius: 8px;
+    box-shadow: none;
+}
+.wp-core-ui .rsu-settings-wrap .rsu-add-generation:hover,
+.wp-core-ui .rsu-settings-wrap #rsu-add-vehicle:hover,
+.wp-core-ui .rsu-settings-wrap .rsu-add-generation:focus,
+.wp-core-ui .rsu-settings-wrap #rsu-add-vehicle:focus {
+    background: var(--rsu-bg-hover, #eeece7);
+    border-color: #cdc9c1;
+    color: var(--rsu-text, #1a1c20);
+}
