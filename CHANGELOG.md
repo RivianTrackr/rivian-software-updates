@@ -5,6 +5,7 @@ All notable changes to the Rivian Software Updates plugin will be documented in 
 ## [2.42.1] - 2026-12-15
 
 ### Changed
+- **Clearer focus.** Focus rings use the site's `--rtc-focus` (brass in light, gold in dark), and the update list's Show more button uses the control border (`--rtc-control-line`, 3:1 in both modes).
 - **Colors from the site.** Surfaces and text read the site's `--rtc-*` tokens with the dark value as fallback, so a palette change on riviantrackr.com reaches the plugin without a release. The light block keeps only the values with no site token, and the accent-color setting still wins.
 - **Dates at 12px.** Release dates in the update list are 12px mono on every screen size (were 13 to 13.5px), like every other date on the site.
 - **Admin in sentence case.** Labels in the release editor and settings (Vehicles, Build numbers, Suggested title, section labels, import preview) drop the tracked caps, and nothing is under 12px. Table headers keep their caps.
