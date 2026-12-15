@@ -25,9 +25,7 @@
 
 .rsu-platform-checks__label {
 	font-weight: 600;
-	font-size: 12px;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
+	font-size: 13px;
 	color: var(--rsu-text-secondary);
 }
 
@@ -47,7 +45,7 @@
 
 .rsu-platform-desc {
 	color: var(--rsu-text-muted);
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 400;
 }
 
@@ -204,7 +202,7 @@
 }
 
 .rsu-details-hint code {
-	font-size: 11px;
+	font-size: 12px;
 	padding: 1px 5px;
 	background: #f6f5f2;
 	border: 1px solid #e3e0d9;
@@ -218,10 +216,8 @@
 
 .rsu-builds-field__label {
 	display: block;
-	font-size: 11px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
+	font-size: 13px;
+	font-weight: 600;
 	color: #53565c;
 	margin-bottom: 6px;
 }
@@ -293,10 +289,8 @@
 
 .rsu-hotfix-suggest__label {
 	display: block;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
 	color: #53565c;
 	margin-bottom: 8px;
 }
@@ -444,8 +438,6 @@
 .rsu-vehicle-checks__label {
 	font-weight: 600;
 	font-size: 12px;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
 	color: var(--rsu-text-secondary);
 }
 
@@ -465,7 +457,7 @@
 
 .rsu-vehicle-desc {
 	color: var(--rsu-text-muted);
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 400;
 }
 
@@ -786,10 +778,8 @@
 
 .rsu-import-dialog__preview-label {
 	margin: 12px 0 6px;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
 	color: var(--rsu-text-secondary);
 }
 
@@ -856,8 +846,6 @@
 .rsu-import-preview__note-label {
 	font-size: 9px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
 	color: #8a5800;
 	margin-bottom: 2px;
 }
@@ -1229,8 +1217,6 @@
 	border-radius: 4px;
 	font-size: 10px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
 	color: #8a5800;
 	background: var(--rsu-bg-info);
 	vertical-align: middle;
@@ -1470,7 +1456,7 @@ body.rsu-dragging .rsu-section-builder * {
 	background-position: right 7px center;
 	background-size: 8px 5px;
 	box-shadow: none;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	line-height: 20px;
 	color: var(--rsu-text-secondary);
@@ -1646,8 +1632,6 @@ body.rsu-dragging .rsu-section-builder * {
 	padding: 0 6px 0 8px;
 	font-size: 10px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
 	color: var(--rsu-text-muted);
 	white-space: nowrap;
 }
@@ -2016,7 +2000,7 @@ body.rsu-dragging .rsu-section-builder * {
 		flex-shrink: 1;
 		min-width: 0;
 		padding: 0 20px 0 9px;
-		font-size: 11px;
+		font-size: 12px;
 		background-position: right 8px center;
 		text-overflow: ellipsis;
 	}

@@ -267,10 +267,8 @@
 }
 
 .rsu-vehicle-block__header label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--rsu-text-secondary);
     display: block;
     margin-bottom: 4px;
