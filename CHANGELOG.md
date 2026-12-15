@@ -2,6 +2,16 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.42.0] - 2026-12-14
+
+### Changed
+- **Settings in sentence case.** Labels, headings and buttons read "Default vehicles", "Save changes", "Add generation". The menu entry is Settings, Software updates.
+- **Neutral row controls.** The trash icons are grey (red on hover) and the add buttons are white outline buttons, instead of WordPress blue.
+- Help text drops its em dashes.
+
+### Removed
+- **Tools, RSU Migration.** Every post was migrated long ago (it showed 0 left), so the page and the old Essential Blocks toggle migrator are gone.
+
 ## [2.41.4] - 2026-12-14
 
 ### Changed

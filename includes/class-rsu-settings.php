@@ -111,19 +111,11 @@ class RSU_Settings {
 	 */
 	public function add_menu_page() {
 		add_options_page(
-			'Rivian Software Updates',
-			'RSU Settings',
+			'Software updates settings',
+			'Software updates',
 			'manage_options',
 			'rsu-settings',
 			array( $this, 'render_page' )
-		);
-
-		add_management_page(
-			'RSU Migration',
-			'RSU Migration',
-			'manage_options',
-			'rsu-migrate',
-			array( $this, 'render_migrate_page' )
 		);
 	}
 
@@ -132,13 +124,6 @@ class RSU_Settings {
 	 */
 	public function render_page() {
 		include RSU_PLUGIN_DIR . 'admin/views/settings-page.php';
-	}
-
-	/**
-	 * Render the migration tools page.
-	 */
-	public function render_migrate_page() {
-		include RSU_PLUGIN_DIR . 'admin/views/migrate-page.php';
 	}
 
 	/**

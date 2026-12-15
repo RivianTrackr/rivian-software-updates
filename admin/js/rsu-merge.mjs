@@ -1,7 +1,7 @@
 /**
  * Generation merge for the section builder.
  *
- * A JavaScript port of RSU_Migrate::merge_generations() so the editor can
+ * A JavaScript port of the old PHP migrator's merge_generations() so the editor can
  * fold two release-note PDFs for the same vehicle (one per generation) into
  * one section list: shared content stays untagged, differences carry a
  * generation tag down to the individual bullet. The algorithm, thresholds

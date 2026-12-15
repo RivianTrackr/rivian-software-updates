@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings admin page — card-based layout.
+ * Settings admin page, card-based layout.
  *
  * @package Rivian_Software_Updates
  */
@@ -23,7 +23,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 <div class="rsu-settings-wrap">
 	<div class="rsu-settings-header">
 		<div>
-			<h1 class="rsu-settings-title">Rivian Software Updates</h1>
+			<h1 class="rsu-settings-title">Rivian software updates</h1>
 			<p class="rsu-settings-subtitle">Configure vehicle platforms, display settings, and SEO options.</p>
 		</div>
 	</div>
@@ -171,7 +171,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 										?>
 									</tbody>
 								</table>
-								<button type="button" class="button button-small rsu-add-generation">+ Add Generation</button>
+								<button type="button" class="button button-small rsu-add-generation">Add generation</button>
 							</div>
 						</div>
 						<?php
@@ -181,7 +181,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 				</div>
 
 				<p style="margin-top: 12px;">
-					<button type="button" class="button" id="rsu-add-vehicle">+ Add Vehicle</button>
+					<button type="button" class="button" id="rsu-add-vehicle">Add vehicle</button>
 				</p>
 
 				<!-- Vehicle template for JS -->
@@ -233,7 +233,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 								</thead>
 								<tbody class="rsu-gen-tbody"></tbody>
 							</table>
-							<button type="button" class="button button-small rsu-add-generation">+ Add Generation</button>
+							<button type="button" class="button button-small rsu-add-generation">Add generation</button>
 						</div>
 					</div>
 				</template>
@@ -287,7 +287,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Default Vehicles -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Default Vehicles</label>
+					<label>Default vehicles</label>
 					<p>Pre-selected when creating a new post.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -307,7 +307,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Default Frontend Tab -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Default Frontend Tab</label>
+					<label>Default frontend tab</label>
 					<p>Vehicle tab shown first for new visitors.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -324,7 +324,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Section Heading Level -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Section Heading Level</label>
+					<label>Section heading level</label>
 					<p>HTML heading level for section headings in rendered notes.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -341,7 +341,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Note Block Label -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Note Block Label</label>
+					<label>Note block label</label>
 					<p>Label shown on note/blockquote blocks (e.g. "NOTE", "TIP").</p>
 				</div>
 				<div class="rsu-field-control">
@@ -365,7 +365,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Accent Color -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Accent Color</label>
+					<label>Accent color</label>
 					<p>Primary color for tabs, links, and bullet markers.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -382,7 +382,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 		<div class="rsu-card">
 			<div class="rsu-card__header">
 				<div>
-					<h2 class="rsu-card__title">SEO &amp; Schema</h2>
+					<h2 class="rsu-card__title">SEO &amp; schema</h2>
 					<p class="rsu-card__desc">Configure SEO structured data output for software update posts.</p>
 				</div>
 			</div>
@@ -390,7 +390,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Schema Markup Toggle -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Schema Markup</label>
+					<label>Schema markup</label>
 					<p>Output JSON-LD structured data on update posts.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -407,7 +407,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Organization Name -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Organization Name</label>
+					<label>Organization name</label>
 					<p>Used as the author and publisher in schema markup.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -421,7 +421,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Updates Archive Slug -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Updates Archive Slug</label>
+					<label>Updates archive slug</label>
 					<p>URL path for the breadcrumb schema archive page.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -437,7 +437,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Redirect Category Archive -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Redirect Category Archive</label>
+					<label>Redirect category archive</label>
 					<p>301-redirect the software-update category archive (and its pagination) to your Updates Archive Slug above, so a single page ranks for software updates. Individual posts are unaffected.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -454,7 +454,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Category Slug to Redirect -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Category Slug to Redirect</label>
+					<label>Category slug to redirect</label>
 					<p>The category slug whose archive should redirect (matched regardless of any parent category).</p>
 				</div>
 				<div class="rsu-field-control">
@@ -469,7 +469,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Descriptive SEO Titles -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Descriptive SEO Titles</label>
+					<label>Descriptive SEO titles</label>
 					<p>Give update posts a keyword-rich page title and heading (e.g. &ldquo;Rivian Software Update 2026.20&rdquo;) for search, while the stored title stays a clean version number for the widget and timeline. Works with AIOSEO, Yoast, Rank Math, or the theme default.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -486,7 +486,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- SEO Title Format -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>SEO Title Format</label>
+					<label>SEO title format</label>
 					<p>The indexable &lt;title&gt; tag for update posts. Placeholders: <code>%version%</code>, <code>%sitename%</code>.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -500,7 +500,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Post Heading (H1) Format -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Post Heading Format</label>
+					<label>Post heading format</label>
 					<p>The on-page H1 for update posts. Placeholder: <code>%version%</code>. Leave blank to keep the plain version as the heading.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -518,15 +518,15 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<div class="rsu-card__header">
 				<div>
 					<h2 class="rsu-card__title">Cache</h2>
-					<p class="rsu-card__desc">Publishing an update changes the post itself, the archive, and the sidebar widget on every page &mdash; none of which a CDN knows about. Purge those surfaces automatically instead of by hand in the Cloudflare dashboard.</p>
+					<p class="rsu-card__desc">Publishing an update changes the post itself, the archive, and the sidebar widget on every page, and a CDN knows about none of them. Purge those surfaces automatically instead of by hand in the Cloudflare dashboard.</p>
 				</div>
 			</div>
 
 			<!-- Auto-purge Toggle -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Purge on Publish</label>
-					<p>Clear caches automatically when an update is published, edited, scheduled-published, unpublished, or deleted &mdash; and when these settings change. Also clears WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, Cache Enabler, SG Optimizer, Nginx Helper, Breeze, and WP Engine if any is active.</p>
+					<label>Purge on publish</label>
+					<p>Clear caches automatically when an update is published, edited, scheduled-published, unpublished, or deleted, and when these settings change. Also clears WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, Cache Enabler, SG Optimizer, Nginx Helper, Breeze, and WP Engine if any is active.</p>
 				</div>
 				<div class="rsu-field-control">
 					<label class="rsu-toggle">
@@ -542,7 +542,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Cloudflare Zone ID -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Cloudflare Zone ID</label>
+					<label>Cloudflare zone ID</label>
 					<p>Found on the Overview page of your domain in the Cloudflare dashboard (32 hex characters).</p>
 				</div>
 				<div class="rsu-field-control">
@@ -563,7 +563,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Cloudflare API Token -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Cloudflare API Token</label>
+					<label>Cloudflare API token</label>
 					<p>A token with the <strong>Zone &rarr; Cache Purge</strong> permission for this zone. Create one under My Profile &rarr; API Tokens. Storing it as <code>RSU_CLOUDFLARE_API_TOKEN</code> in <code>wp-config.php</code> keeps it out of the database entirely.</p>
 				</div>
 				<div class="rsu-field-control">
@@ -575,7 +575,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 							class="rsu-input"
 							autocomplete="new-password"
 							spellcheck="false"
-							placeholder="<?php echo $cache_has_token ? 'Saved &mdash; leave blank to keep' : 'Paste token'; ?>"
+							placeholder="<?php echo $cache_has_token ? 'Saved. Leave blank to keep it' : 'Paste token'; ?>"
 							value=""
 							style="width: 320px; font-family: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;" />
 						<?php if ( $cache_has_token ) : ?>
@@ -591,8 +591,8 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Purge Scope -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Purge Scope</label>
-					<p><strong>Everything</strong> empties the whole zone &mdash; the safe default, because the &ldquo;Latest Software Update&rdquo; widget renders in the sidebar of every page. <strong>Specific URLs</strong> purges only the update post, the home page, the archive and its first pages, the post&rsquo;s category archives, and any page embedding <code>[rsu_history]</code>; use it only if the widget is off.</p>
+					<label>Purge scope</label>
+					<p><strong>Everything</strong> empties the whole zone. It's the safe default, because the &ldquo;Latest software update&rdquo; widget renders in the sidebar of every page. <strong>Specific URLs</strong> purges only the update post, the home page, the archive and its first pages, the post&rsquo;s category archives, and any page embedding <code>[rsu_history]</code>. Use it only if the widget is off.</p>
 				</div>
 				<div class="rsu-field-control">
 					<select name="rsu_settings[cf_purge_scope]" class="rsu-input" style="width: 200px;">
@@ -605,7 +605,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 			<!-- Manual Purge + Status -->
 			<div class="rsu-field-row">
 				<div class="rsu-field-label">
-					<label>Purge Now</label>
+					<label>Purge now</label>
 					<p>
 						<?php if ( empty( $cache_last ) ) : ?>
 							No purge has run yet.
@@ -618,7 +618,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 								'manual' === $cache_last['context'] ? 'manual' : 'automatic'
 							) );
 							?>
-							&mdash;
+							&middot;
 							<?php if ( 'ok' === $cache_last['cloudflare'] ) : ?>
 								<span style="color: var(--rsu-success-text);">Cloudflare purged</span>.
 							<?php elseif ( 'error' === $cache_last['cloudflare'] ) : ?>
@@ -636,7 +636,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 					</p>
 				</div>
 				<div class="rsu-field-control">
-					<a href="<?php echo esc_url( $cache_purge_url ); ?>" class="rsu-btn rsu-btn-secondary">Purge Cache Now</a>
+					<a href="<?php echo esc_url( $cache_purge_url ); ?>" class="rsu-btn rsu-btn-secondary">Purge cache now</a>
 				</div>
 			</div>
 
@@ -644,7 +644,7 @@ $cache_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=rsu_purge_c
 
 		<!-- ==================== Save Bar ==================== -->
 		<div class="rsu-save-bar">
-			<button type="submit" class="rsu-btn rsu-btn-primary">Save Changes</button>
+			<button type="submit" class="rsu-btn rsu-btn-primary">Save changes</button>
 		</div>
 	</form>
 </div>
