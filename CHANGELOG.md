@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.42.3] - 2026-12-24
+
+### Changed
+- The release page's jump menu is 16px, up from 14px, so iPhones don't zoom in when you tap it.
+
 ## [2.42.2] - 2026-12-15
 
 ### Changed
