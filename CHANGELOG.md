@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.43.1] - 2026-12-29
+
+### Changed
+- **Hotfix pages match.** The "Hotfix, Patch for 2026.36" box is now one labeled item on the dates line: "Hotfix for 2026.36", linked to the full release.
+
 ## [2.43.0] - 2026-12-29
 
 ### Changed

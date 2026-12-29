@@ -206,22 +206,6 @@ class RSU_Frontend {
 		?>
 		<div class="rsu-update" data-rsu-version="<?php echo esc_attr( $version ); ?>" data-rsu-default="<?php echo esc_attr( $default ); ?>">
 
-			<?php if ( $is_hotfix ) : ?>
-				<div class="rsu-hotfix-banner">
-					<span class="rsu-hotfix-banner__badge">Hotfix</span>
-					<?php if ( $parent_link ) : ?>
-						<span class="rsu-hotfix-banner__text">
-							Patch for <a href="<?php echo esc_url( $parent_link['url'] ); ?>"><?php echo esc_html( $parent_link['title'] ); ?></a>
-						</span>
-						<a class="rsu-hotfix-banner__link" href="<?php echo esc_url( $parent_link['url'] ); ?>">
-							Full <?php echo esc_html( $parent_link['title'] ); ?> release notes
-						</a>
-					<?php else : ?>
-						<span class="rsu-hotfix-banner__text">Patch release</span>
-					<?php endif; ?>
-				</div>
-			<?php endif; ?>
-
 			<?php
 			// With only one active vehicle there are no tabs, so nothing else
 			// tells the reader which vehicle this update is for. Surface it as
@@ -239,6 +223,17 @@ class RSU_Frontend {
 
 			<?php // The release date always renders (TBD when unset), so the row always shows. ?>
 				<div class="rsu-dates">
+					<?php if ( $is_hotfix ) : ?>
+						<span class="rsu-date rsu-date--hotfix">
+							<?php if ( $parent_link ) : ?>
+								<span class="rsu-date__label">Hotfix for</span>
+								<a class="rsu-date__parent" href="<?php echo esc_url( $parent_link['url'] ); ?>"><?php echo esc_html( $parent_link['title'] ); ?></a>
+							<?php else : ?>
+								<span class="rsu-date__label">Hotfix</span>
+							<?php endif; ?>
+						</span>
+					<?php endif; ?>
+
 					<span class="rsu-date rsu-date--released">
 						<?php if ( $date_released ) : ?>
 							<span class="rsu-date__label">Released</span>
