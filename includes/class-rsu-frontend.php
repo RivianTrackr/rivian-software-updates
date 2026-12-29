@@ -11,14 +11,71 @@ class RSU_Frontend {
 
 	private $should_enqueue = false;
 
+	/** Whether the theme's intro is being held back for this page. */
+	private $holding_intro = false;
+
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_css' ) );
 		add_filter( 'the_content', array( $this, 'render_update_content' ), 20 );
 		add_filter( 'get_the_excerpt', array( $this, 'fallback_excerpt' ), 5, 2 );
 		add_action( 'wp_footer', array( $this, 'maybe_enqueue_js' ) );
+		add_action( 'blocksy:hero:description:before', array( $this, 'hold_repeated_intro' ) );
+		add_action( 'blocksy:hero:description:after', array( $this, 'drop_repeated_intro' ) );
 		add_filter( 'aioseo_description_context', array( $this, 'aioseo_clean_content' ) );
 		add_filter( 'aioseo_og_description_context', array( $this, 'aioseo_clean_content' ) );
 		add_filter( 'aioseo_twitter_description_context', array( $this, 'aioseo_clean_content' ) );
+	}
+
+	/**
+	 * Leave the intro under the title out when the notes say the same thing.
+	 *
+	 * A one-line hotfix uses its only note as the excerpt, so the theme prints
+	 * the sentence under the title and the notes print it again. The excerpt
+	 * itself stays, for search descriptions and cards.
+	 */
+	public function hold_repeated_intro() {
+		$this->holding_intro = is_singular( 'post' ) && self::intro_repeats_notes( get_queried_object_id() );
+		if ( $this->holding_intro ) {
+			ob_start();
+		}
+	}
+
+	/** Discard what hold_repeated_intro() caught. */
+	public function drop_repeated_intro() {
+		if ( $this->holding_intro ) {
+			ob_end_clean();
+			$this->holding_intro = false;
+		}
+	}
+
+	/**
+	 * Whether a post's excerpt appears word for word in its release notes.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function intro_repeats_notes( $post_id ) {
+		if ( ! $post_id || ! get_post_meta( $post_id, '_rsu_is_update', true ) ) {
+			return false;
+		}
+
+		$words = static function ( $html ) {
+			$text = html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', $html ) ), ENT_QUOTES, 'UTF-8' );
+			return trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', mb_strtolower( $text ) ) );
+		};
+
+		$intro = $words( (string) get_post_field( 'post_excerpt', $post_id ) );
+		if ( '' === $intro ) {
+			return false;
+		}
+
+		foreach ( RSU_Platforms::get_active( $post_id ) as $slug ) {
+			if ( false !== strpos( ' ' . $words( self::vehicle_html( $post_id, $slug ) ) . ' ', ' ' . $intro . ' ' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	public function aioseo_clean_content( $content ) {
@@ -184,8 +241,8 @@ class RSU_Frontend {
 			)
 			: null;
 
-		// A base release links to the hotfixes that shipped on top of it, in
-		// the panel of each vehicle the hotfix is for.
+		// A base release links to the hotfixes that shipped on top of it,
+		// shown with the vehicle each one is for.
 		$patches = $is_hotfix ? array() : self::patches_by_vehicle( $post_id, $active_vehicles );
 
 		if ( ! in_array( $default, $active_vehicles, true ) ) {
@@ -207,9 +264,8 @@ class RSU_Frontend {
 		<div class="rsu-update" data-rsu-version="<?php echo esc_attr( $version ); ?>" data-rsu-default="<?php echo esc_attr( $default ); ?>">
 
 			<?php
-			// With only one active vehicle there are no tabs, so nothing else
-			// tells the reader which vehicle this update is for. Surface it as
-			// an "Available For" pill alongside the dates.
+			// With only one active vehicle there is no bar, so the line below
+			// the title names the vehicle and carries any hotfix links.
 			$single_vehicle = ( count( $active_vehicles ) === 1 );
 			$solo_label     = '';
 			if ( $single_vehicle ) {
@@ -219,47 +275,48 @@ class RSU_Frontend {
 					$solo_label .= ' · ' . $solo_vehicle['description'];
 				}
 			}
+			$dates = RSU_Dates::short_pair( $date_released, $date_noticed );
 			?>
 
 			<?php // The release date always renders (TBD when unset), so the row always shows. ?>
 				<div class="rsu-dates">
 					<?php if ( $is_hotfix ) : ?>
-						<span class="rsu-date rsu-date--hotfix">
+						<span class="rsu-date">
 							<?php if ( $parent_link ) : ?>
-								<span class="rsu-date__label">Hotfix for</span>
-								<a class="rsu-date__parent" href="<?php echo esc_url( $parent_link['url'] ); ?>"><?php echo esc_html( $parent_link['title'] ); ?></a>
+								Hotfix for
+								<a class="rsu-version-link" href="<?php echo esc_url( $parent_link['url'] ); ?>"><?php echo esc_html( $parent_link['title'] ); ?></a>
 							<?php else : ?>
-								<span class="rsu-date__label">Hotfix</span>
+								Hotfix
 							<?php endif; ?>
 						</span>
 					<?php endif; ?>
 
-					<span class="rsu-date rsu-date--released">
+					<?php if ( $is_hotfix && $single_vehicle ) : ?>
+						<span class="rsu-date"><?php echo esc_html( $solo_label ); ?></span>
+					<?php endif; ?>
+
+					<span class="rsu-date">
 						<?php if ( $date_released ) : ?>
-							<span class="rsu-date__label">Released</span>
-							<time datetime="<?php echo esc_attr( $date_released ); ?>">
-								<?php echo esc_html( RSU_Dates::format( $date_released ) ); ?>
-							</time>
+							<?php // A hotfix with one date needs no visible label: "Hotfix for 2026.46 · R2 · Dec 29, 2026". ?>
+							<span<?php echo ( $is_hotfix && ! $date_noticed ) ? ' class="rsu-sr-only"' : ''; ?>>Released</span>
+							<time datetime="<?php echo esc_attr( $date_released ); ?>"><?php echo esc_html( $dates[0] ); ?></time>
 						<?php else : ?>
-							<span class="rsu-date__label">Public release</span>
-							<span class="rsu-date__tbd">TBD</span>
+							Public release <span class="rsu-date__tbd">TBD</span>
 						<?php endif; ?>
 					</span>
 
 					<?php if ( $date_noticed ) : ?>
-						<span class="rsu-date rsu-date--noticed">
-							<span class="rsu-date__label">Early access since</span>
-							<time datetime="<?php echo esc_attr( $date_noticed ); ?>">
-								<?php echo esc_html( RSU_Dates::format( $date_noticed ) ); ?>
-							</time>
+						<span class="rsu-date">
+							Early access
+							<time datetime="<?php echo esc_attr( $date_noticed ); ?>"><?php echo esc_html( $dates[1] ); ?></time>
 						</span>
 					<?php endif; ?>
 
-					<?php if ( $single_vehicle ) : ?>
-						<span class="rsu-date rsu-date--vehicle">
-							<span class="rsu-date__label">Available for</span>
-							<span class="rsu-date__vehicle"><?php echo esc_html( $solo_label ); ?></span>
-						</span>
+					<?php if ( $single_vehicle && ! $is_hotfix ) : ?>
+						<span class="rsu-date"><?php echo esc_html( $solo_label ); ?></span>
+						<?php if ( ! empty( $patches[ $active_vehicles[0] ] ) ) : ?>
+							<span class="rsu-date"><?php self::render_hotfix_links( $patches[ $active_vehicles[0] ] ); ?></span>
+						<?php endif; ?>
 					<?php endif; ?>
 				</div>
 
@@ -269,28 +326,9 @@ class RSU_Frontend {
 				</div>
 			<?php endif; ?>
 
-			<?php
-			// Section jump targets per vehicle, read up front so the bar can
-			// offer the default vehicle's sections before any script runs.
-			$panel_anchors = array();
-			foreach ( $active_vehicles as $slug ) {
-				$slug_sections          = self::vehicle_sections( $post_id, $slug );
-				$panel_anchors[ $slug ] = ! empty( $slug_sections ) ? RSU_Admin::section_anchors( $slug_sections, $slug ) : array();
-			}
-			$multi_vehicle   = count( $active_vehicles ) > 1;
-			$default_anchors = isset( $panel_anchors[ $default ] ) ? $panel_anchors[ $default ] : array();
-			$has_jump        = false;
-			foreach ( $panel_anchors as $slug_anchors ) {
-				if ( count( $slug_anchors ) >= 3 ) {
-					$has_jump = true;
-				}
-			}
-			?>
-
-			<?php if ( $multi_vehicle || $has_jump ) : ?>
-				<?php // One bar pinned below the site header: the vehicle switch and a section jump. ?>
+			<?php if ( ! $single_vehicle ) : ?>
+				<?php // One bar pinned below the site header: the vehicle switch and that vehicle's hotfixes. ?>
 				<div class="rsu-bar">
-					<?php if ( $multi_vehicle ) : ?>
 					<div class="rsu-tabs" role="tablist" aria-label="Vehicle model" aria-orientation="horizontal">
 						<?php foreach ( $active_vehicles as $slug ) :
 							$vehicle    = $all_vehicles[ $slug ];
@@ -307,19 +345,10 @@ class RSU_Frontend {
 							</button>
 						<?php endforeach; ?>
 					</div>
-					<?php endif; ?>
 
-					<?php if ( $has_jump ) : ?>
-						<label class="rsu-jump-wrap"<?php echo count( $default_anchors ) >= 3 ? '' : ' hidden'; ?>>
-							<span class="rsu-sr-only">Jump to a section</span>
-							<select class="rsu-jump">
-								<option value="">Sections</option>
-								<?php foreach ( $default_anchors as $anchor ) : ?>
-									<option value="#<?php echo esc_attr( $anchor['id'] ); ?>"><?php echo esc_html( $anchor['label'] ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						</label>
-					<?php endif; ?>
+					<?php foreach ( $patches as $slug => $v_patches ) : ?>
+						<div class="rsu-hotfixes" data-platform="<?php echo esc_attr( $slug ); ?>"<?php echo $slug === $default ? '' : ' hidden'; ?>><?php self::render_hotfix_links( $v_patches ); ?></div>
+					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
 
@@ -328,11 +357,8 @@ class RSU_Frontend {
 				$vehicle    = $all_vehicles[ $slug ];
 				$is_default = ( $slug === $default );
 
-				$sections        = self::vehicle_sections( $post_id, $slug );
 				$vehicle_content = self::vehicle_html( $post_id, $slug );
-				$anchors         = $panel_anchors[ $slug ];
-				$gen_labels      = RSU_Platforms::get_generations( $slug );
-				$multi_gen       = count( $gen_labels ) > 1;
+				$v_build         = isset( $builds[ $slug ] ) ? RSU_Builds::summary( $builds[ $slug ], RSU_Platforms::get_generations( $slug ) ) : '';
 
 				$adjacent = $this->adjacent_updates( $post_id, $slug );
 				?>
@@ -344,51 +370,16 @@ class RSU_Frontend {
 					data-platform="<?php echo esc_attr( $slug ); ?>"
 					<?php echo $is_default ? '' : 'hidden'; ?>>
 					<div class="rsu-panel__content">
-						<?php
-						$v_builds  = isset( $builds[ $slug ] ) ? RSU_Builds::summary( $builds[ $slug ], $gen_labels ) : '';
-						$v_patches = isset( $patches[ $slug ] ) ? $patches[ $slug ] : array();
-						if ( '' !== $v_builds || $v_patches ) :
-							?>
-							<dl class="rsu-versions">
-								<?php if ( '' !== $v_builds ) : ?>
-									<div class="rsu-versions__row">
-										<dt>Build</dt>
-										<dd><span class="rsu-versions__build"><?php echo esc_html( $v_builds ); ?></span></dd>
-									</div>
-								<?php endif; ?>
-								<?php foreach ( $v_patches as $patch ) : ?>
-									<div class="rsu-versions__row">
-										<dt>Hotfix</dt>
-										<dd>
-											<a class="rsu-versions__build" href="<?php echo esc_url( $patch['url'] ); ?>"><?php echo esc_html( $patch['build'] ); ?></a>
-											<?php if ( '' !== $patch['date'] ) : ?>
-												<time datetime="<?php echo esc_attr( $patch['datetime'] ); ?>"><?php echo esc_html( $patch['date'] ); ?></time>
-											<?php endif; ?>
-										</dd>
-									</div>
-								<?php endforeach; ?>
-							</dl>
-						<?php endif; ?>
-
-						<?php if ( count( $anchors ) >= 3 ) : ?>
-							<nav class="rsu-toc" aria-label="<?php echo esc_attr( $vehicle['label'] ); ?> release note sections" hidden>
-								<span class="rsu-toc__label">On this page</span>
-								<ul class="rsu-toc__list">
-									<?php foreach ( $anchors as $anchor ) : ?>
-										<li class="rsu-toc__item"<?php echo ( $multi_gen && '' !== $anchor['generation'] ) ? ' data-generation="' . esc_attr( $anchor['generation'] ) . '"' : ''; ?>>
-											<a class="rsu-toc__link" href="#<?php echo esc_attr( $anchor['id'] ); ?>"><?php echo esc_html( $anchor['label'] ); ?></a>
-										</li>
-									<?php endforeach; ?>
-								</ul>
-							</nav>
-						<?php endif; ?>
-
 						<?php if ( ! empty( $vehicle_content ) ) : ?>
 							<div class="rsu-notes">
 								<?php echo wp_kses_post( $vehicle_content ); ?>
 							</div>
 						<?php else : ?>
 							<p class="rsu-panel__empty">No release notes available for <?php echo esc_html( $vehicle['label'] ); ?>.</p>
+						<?php endif; ?>
+
+						<?php if ( '' !== $v_build && $v_build !== $version ) : ?>
+							<p class="rsu-build">Build <span><?php echo esc_html( $v_build ); ?></span></p>
 						<?php endif; ?>
 
 						<?php if ( $adjacent['prev'] || $adjacent['next'] ) : ?>
@@ -423,6 +414,19 @@ class RSU_Frontend {
 	}
 
 	/**
+	 * Print "Hotfix 2026.46.01", or "Hotfixes" and each one, as links.
+	 *
+	 * @param array $patches One vehicle's list from patches_by_vehicle().
+	 */
+	private static function render_hotfix_links( $patches ) {
+		echo '<span>' . ( count( $patches ) > 1 ? 'Hotfixes' : 'Hotfix' ) . '</span> <span class="rsu-hotfixes__list">';
+		foreach ( $patches as $patch ) {
+			printf( '<a class="rsu-version-link" href="%s">%s</a> ', esc_url( $patch['url'] ), esc_html( $patch['build'] ) );
+		}
+		echo '</span>';
+	}
+
+	/**
 	 * Hotfixes for a base release, grouped by the vehicles they are for.
 	 *
 	 * A hotfix that names none of this release's vehicles is listed for all
@@ -430,16 +434,14 @@ class RSU_Frontend {
 	 *
 	 * @param int      $post_id  Base release post ID.
 	 * @param string[] $vehicles Active vehicle slugs of the base release.
-	 * @return array `[vehicle] => list of array{ build, url, date, datetime }`, oldest first.
+	 * @return array `[vehicle] => list of array{ build, url }`, oldest first.
 	 */
 	private static function patches_by_vehicle( $post_id, $vehicles ) {
 		$out = array();
 
 		foreach ( RSU_Builds::get_patches( $post_id ) as $patch ) {
-			$builds   = RSU_Builds::get( $patch->ID );
-			$released = get_post_meta( $patch->ID, '_rsu_date_released', true );
-			$when     = $released ? $released : get_post_meta( $patch->ID, '_rsu_date_noticed', true );
-			$targets  = array_intersect( $vehicles, RSU_Platforms::get_active( $patch->ID ) );
+			$builds  = RSU_Builds::get( $patch->ID );
+			$targets = array_intersect( $vehicles, RSU_Platforms::get_active( $patch->ID ) );
 
 			foreach ( $targets ? $targets : $vehicles as $slug ) {
 				// Generations on different builds share one page, so the link
@@ -449,10 +451,8 @@ class RSU_Frontend {
 					: '';
 
 				$out[ $slug ][] = array(
-					'build'    => '' !== $build ? $build : get_the_title( $patch->ID ),
-					'url'      => get_permalink( $patch->ID ),
-					'date'     => RSU_Dates::format( $when ),
-					'datetime' => $when,
+					'build' => '' !== $build ? $build : get_the_title( $patch->ID ),
+					'url'   => get_permalink( $patch->ID ),
 				);
 			}
 		}

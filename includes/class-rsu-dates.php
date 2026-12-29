@@ -36,6 +36,28 @@ class RSU_Dates {
 	}
 
 	/**
+	 * Release and early access dates, short enough for one line on a phone.
+	 *
+	 * The year is on the last date, or on both when they differ:
+	 * "Dec 16" and "Dec 11, 2026".
+	 *
+	 * @param string $released Y-m-d, or empty.
+	 * @param string $noticed  Y-m-d, or empty.
+	 * @return string[] `array( released, noticed )`, '' for a missing date.
+	 */
+	public static function short_pair( $released, $noticed ) {
+		$r = self::timestamp( $released );
+		$n = self::timestamp( $noticed );
+
+		$same_year = $r && $n && gmdate( 'Y', $r ) === gmdate( 'Y', $n );
+
+		return array(
+			$r ? date_i18n( $same_year ? 'M j' : 'M j, Y', $r ) : '',
+			$n ? date_i18n( 'M j, Y', $n ) : '',
+		);
+	}
+
+	/**
 	 * Unix timestamp for a stored Y-m-d date, or 0.
 	 *
 	 * @param string $ymd Date string.

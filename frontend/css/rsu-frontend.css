@@ -99,157 +99,122 @@
 }
 
 
-/* === Release meta (Released · First noticed · Available for) === */
+/* === Release line: "Released Dec 16 · Early access Dec 11, 2026" === */
 
-/* One quiet line of metadata: muted labels, mono values, dot separators. */
+/* Every item starts with a dot 20px into its own left padding. The row is
+   pulled 20px left and that strip clipped, so whichever item starts a line
+   loses its dot, however the line wraps. The clip leaves room above and
+   below for tap areas and focus rings. */
 .rsu-dates {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 4px 0;
-	margin-bottom: 20px;
+	margin: 0 0 16px -20px;
+	clip-path: inset(-12px -4px -12px 17px);
 	font-size: 14px;
-	line-height: 1.5;
+	line-height: 1.7;
+	color: var(--rsu-text-secondary);
 }
 
 .rsu-date {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 5px;
+	position: relative;
+	padding-inline-start: 20px;
 }
 
-.rsu-date + .rsu-date::before {
+.rsu-date::before {
 	content: "\00B7";
-	margin: 0 10px;
-	color: var(--rsu-text-muted);
-}
-
-.rsu-date__label {
-	font-size: 13px;
-	font-weight: 400;
+	position: absolute;
+	inset-inline-start: 0;
+	width: 20px;
+	text-align: center;
 	color: var(--rsu-text-muted);
 }
 
 .rsu-date time,
-.rsu-date__tbd {
+.rsu-date__tbd,
+.rsu-build span {
 	font-family: var(--rsu-mono);
-	font-size: 12px;
-	font-weight: 500;
+	font-size: 13px;
 	color: var(--rsu-text);
+	white-space: nowrap;
 }
 
-.rsu-date__tbd {
+/* A version that links to its own page. */
+.rsu-update a.rsu-version-link {
+	position: relative;
+	font-family: var(--rsu-mono);
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+	color: var(--rsu-text-heading);
+	text-decoration: underline;
+	text-decoration-color: var(--rsu-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+/* 40px tap area around the line. */
+.rsu-update a.rsu-version-link::before {
+	content: "";
+	position: absolute;
+	inset: -11px 0;
+}
+
+/* Stacked links stop at the neighbouring line so taps never overlap. */
+@media (max-width: 600px) {
+	.rsu-update .rsu-hotfixes__list a:not(:first-child)::before {
+		top: 0;
+	}
+
+	.rsu-update .rsu-hotfixes__list a:not(:last-child)::before {
+		bottom: 0;
+	}
+}
+
+.rsu-update a.rsu-version-link:hover {
+	color: var(--rsu-accent-text);
+}
+
+
+/* No vehicle bar: the notes follow this line directly. */
+.rsu-dates + .rsu-panel {
+	margin-top: 24px;
+}
+
+
+/* === Hotfixes for the picked vehicle, right side of the bar === */
+
+.rsu-hotfixes {
+	display: flex;
+	align-items: baseline;
+	gap: 5px;
+	margin-inline-start: auto;
+	font-size: 14px;
+	line-height: 1.6;
 	color: var(--rsu-text-secondary);
 }
 
-/* "Available for" — shown only when a single vehicle is active (multi-vehicle
-   posts identify the vehicle via the tabs). */
-.rsu-date__vehicle {
-	font-size: 14px;
-	font-weight: 500;
-	color: var(--rsu-text);
+.rsu-hotfixes[hidden] {
+	display: none;
 }
 
-
-/* "Hotfix for 2026.36", first on the line, linked to the base release. */
-.rsu-update a.rsu-date__parent {
-	position: relative;
-	font-family: var(--rsu-mono);
-	font-weight: 500;
-	color: var(--rsu-text-heading);
-	text-decoration: underline;
-	text-decoration-color: var(--rsu-accent);
-	text-decoration-thickness: 2px;
-	text-underline-offset: 3px;
-}
-
-.rsu-update a.rsu-date__parent::before {
-	content: "";
-	position: absolute;
-	inset: -10px 0;
-}
-
-.rsu-update a.rsu-date__parent:hover {
-	color: var(--rsu-accent-text);
-}
-
-
-/* === Build and hotfixes for one vehicle === */
-
-/* "Build 2026.46.0" and, when there is one, "Hotfix 2026.46.01 December 29,
-   2026", one per line at the top of the vehicle's notes. */
-.rsu-versions {
-	display: grid;
-	gap: 4px;
-	margin: 0 0 24px;
-	font-size: 14px;
-	line-height: 1.5;
-}
-
-.rsu-versions__row {
-	display: grid;
-	grid-template-columns: 56px 1fr;
-	align-items: baseline;
-}
-
-.rsu-update .rsu-versions dt {
-	margin: 0;
-	font-size: 13px;
-	font-weight: 400;
-	color: var(--rsu-text-muted);
-}
-
-.rsu-update .rsu-versions dd {
-	display: flex;
+.rsu-hotfixes__list {
+	display: inline-flex;
 	flex-wrap: wrap;
-	align-items: baseline;
 	gap: 0 12px;
-	margin: 0;
 }
 
-.rsu-versions__build {
-	font-family: var(--rsu-mono);
-	font-weight: 500;
-	color: var(--rsu-text);
-}
 
-.rsu-update a.rsu-versions__build {
-	position: relative;
-	color: var(--rsu-text-heading);
-	text-decoration: underline;
-	text-decoration-color: var(--rsu-accent);
-	text-decoration-thickness: 2px;
-	text-underline-offset: 3px;
-}
+/* === Build number, under the notes === */
 
-/* 40px tap area around the 21px line. */
-.rsu-update a.rsu-versions__build::before {
-	content: "";
-	position: absolute;
-	inset: -10px 0;
-}
-
-/* Stacked hotfixes: stop at the neighbouring line so taps never overlap. */
-.rsu-update .rsu-versions__row:has(a) + .rsu-versions__row a::before {
-	top: -2px;
-}
-
-.rsu-update .rsu-versions__row:has(+ .rsu-versions__row a) a::before {
-	bottom: -2px;
-}
-
-.rsu-update a.rsu-versions__build:hover {
-	color: var(--rsu-accent-text);
-}
-
-.rsu-versions time {
-	font-family: var(--rsu-mono);
-	font-size: 12px;
+.rsu-panel__content p.rsu-build {
+	margin: 32px 0 0;
+	font-size: 13px;
 	color: var(--rsu-text-muted);
 }
 
 
-/* === Vehicle bar (vehicle switch + section jump) === */
+/* === Vehicle bar (vehicle switch + hotfixes) === */
 
 /* Pinned just below the site header (rsu-frontend.js measures it into
    --rsu-sticky-offset), on the page color so notes scroll under it. */
@@ -311,45 +276,9 @@
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
-.rsu-tab:focus-visible,
-.rsu-jump:focus-visible {
+.rsu-tab:focus-visible {
 	outline: 2px solid var(--rsu-focus);
 	outline-offset: 2px;
-}
-
-/* "Sections" dropdown: the native picker on phones. */
-.rsu-jump-wrap {
-	display: block;
-	flex: 0 1 220px;
-	min-width: 0;
-	margin-inline-start: auto;
-}
-
-.rsu-jump-wrap[hidden] {
-	display: none;
-}
-
-/* With one vehicle the dropdown is the only control, so it starts the bar. */
-.rsu-jump-wrap:first-child {
-	margin-inline-start: 0;
-}
-
-.rsu-jump {
-	display: block;
-	width: 100%;
-	height: 40px;
-	margin: 0;
-	padding: 0 32px 0 12px;
-	font: inherit;
-	font-size: 16px;
-	font-weight: 500;
-	color: var(--rsu-text-heading);
-	background: var(--rsu-bg-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238f8c85' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
-	border: 1px solid var(--rsu-border);
-	border-radius: 8px;
-	-webkit-appearance: none;
-	appearance: none;
-	cursor: pointer;
 }
 
 
@@ -366,11 +295,6 @@
 
 .rsu-panel--solo .rsu-panel__content {
 	padding-top: 0;
-}
-
-/* A single-vehicle post with the bar still needs room below its line. */
-.rsu-bar ~ .rsu-panel--solo .rsu-panel__content {
-	padding-top: 24px;
 }
 
 
@@ -1203,22 +1127,13 @@
 /* === Update Page: Mobile === */
 
 @media (max-width: 600px) {
-	/* Meta stacks one fact per line instead of wrapping mid-line. */
-	.rsu-dates {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.rsu-date + .rsu-date::before {
-		content: none;
-	}
-
 	.rsu-tab {
 		padding: 8px 14px;
 	}
 
-	.rsu-jump-wrap {
-		flex-basis: 150px;
+	/* Two hotfixes stack beside the vehicle switch. */
+	.rsu-hotfixes__list {
+		flex-direction: column;
 	}
 }
 
@@ -1289,7 +1204,6 @@
 	}
 
 	.rsu-bar,
-	.rsu-toc,
 	.rsu-adjacent {
 		display: none;
 	}
