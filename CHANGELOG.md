@@ -2,6 +2,12 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.43.0] - 2026-12-29
+
+### Changed
+- **Simpler top of the release page.** The "Patched, This release was followed by" box is gone. Each vehicle's notes now open with its build and any hotfix, both labeled, so a hotfix shows only for the vehicles that got it.
+- The hotfix number is no longer printed twice, and generations on the same build are listed once.
+
 ## [2.42.3] - 2026-12-24
 
 ### Changed

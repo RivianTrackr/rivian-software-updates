@@ -175,6 +175,40 @@ class RSU_Builds {
 	}
 
 	/**
+	 * One vehicle's builds as a single line of text.
+	 *
+	 * Generations that share a build are not repeated: "2026.46.0". When they
+	 * differ, or only some generations have one, each is named:
+	 * "2026.31.00 (Gen 1), 2026.31.30 (Gen 2)".
+	 *
+	 * @param array $builds     `[generation] => build` for one vehicle.
+	 * @param array $gen_labels `[generation] => label` in registry order.
+	 * @return string
+	 */
+	public static function summary( $builds, $gen_labels ) {
+		$found = array();
+		foreach ( $gen_labels as $g_slug => $label ) {
+			if ( isset( $builds[ $g_slug ] ) && '' !== trim( (string) $builds[ $g_slug ] ) ) {
+				$found[ $label ] = trim( (string) $builds[ $g_slug ] );
+			}
+		}
+
+		if ( ! $found ) {
+			return '';
+		}
+
+		if ( count( $found ) === count( $gen_labels ) && 1 === count( array_unique( $found ) ) ) {
+			return reset( $found );
+		}
+
+		$parts = array();
+		foreach ( $found as $label => $build ) {
+			$parts[] = $build . ' (' . $label . ')';
+		}
+		return implode( ', ', $parts );
+	}
+
+	/**
 	 * Published hotfix posts that name the given post as their base release.
 	 *
 	 * @param int   $parent_id Base release post ID.
