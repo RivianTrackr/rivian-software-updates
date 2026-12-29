@@ -151,55 +151,26 @@
 }
 
 
-/* === Hotfix line === */
-
-/* "Hotfix · Patch for 2026.36" in a plain outlined box. The parent link
-   carries the article link style; the separate "Full release notes" link
-   would repeat it, so it is hidden. */
-.rsu-hotfix-banner {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 6px;
-	margin-bottom: 20px;
-	padding: 12px 16px;
-	border-radius: 10px;
-	background: transparent;
-	border: 1px solid var(--rsu-border);
-	font-size: 14px;
-}
-
-.rsu-hotfix-banner__badge {
-	font-size: 14px;
-	font-weight: 600;
-	color: var(--rsu-text-heading);
-}
-
-.rsu-hotfix-banner__badge::after {
-	content: " \00B7";
-	font-weight: 400;
-	color: var(--rsu-text-muted);
-}
-
-.rsu-hotfix-banner__text {
-	color: var(--rsu-text-secondary);
-}
-
-.rsu-hotfix-banner__text a {
-	color: var(--rsu-text-heading);
+/* "Hotfix for 2026.36", first on the line, linked to the base release. */
+.rsu-update a.rsu-date__parent {
+	position: relative;
+	font-family: var(--rsu-mono);
 	font-weight: 500;
+	color: var(--rsu-text-heading);
 	text-decoration: underline;
 	text-decoration-color: var(--rsu-accent);
 	text-decoration-thickness: 2px;
 	text-underline-offset: 3px;
 }
 
-.rsu-hotfix-banner__text a:hover {
-	color: var(--rsu-accent-text);
+.rsu-update a.rsu-date__parent::before {
+	content: "";
+	position: absolute;
+	inset: -10px 0;
 }
 
-.rsu-hotfix-banner__link {
-	display: none;
+.rsu-update a.rsu-date__parent:hover {
+	color: var(--rsu-accent-text);
 }
 
 
