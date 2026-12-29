@@ -467,6 +467,42 @@
 }
 
 
+/* === Byline === */
+
+.rsu-update .rsu-byline {
+	margin: 24px 0;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--rsu-text-muted);
+}
+
+.rsu-update .rsu-byline a {
+	position: relative;
+	font-weight: 500;
+	color: var(--rsu-text-heading);
+	text-decoration: underline;
+	text-decoration-color: var(--rsu-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+/* 40px tap area. */
+.rsu-byline a::before {
+	content: "";
+	position: absolute;
+	inset: -13px -6px;
+}
+
+.rsu-update .rsu-byline a:hover {
+	color: var(--rsu-accent-text);
+}
+
+.rsu-byline a:focus-visible {
+	outline: 2px solid var(--rsu-focus);
+	outline-offset: 2px;
+}
+
+
 /* === Content Typography === */
 
 .rsu-panel__content h2 {

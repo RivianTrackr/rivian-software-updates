@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.45.1] - 2026-12-29
+
+### Changed
+- **One line instead of the author bio.** Update and hotfix pages end with "Published by" and the author's name, linked to their page. The bio box was longer than most hotfix notes. The author data search engines read is unchanged, and other posts keep the bio.
+
 ## [2.45.0] - 2026-12-29
 
 ### Changed
