@@ -38,8 +38,7 @@ class RSU_Shortcode {
 			'years' => 2,
 		), $atts, 'rsu_history' );
 
-		$all_vehicles = RSU_Platforms::get_all();
-		$ascending    = ( 'ASC' === strtoupper( $atts['order'] ) );
+		$ascending = ( 'ASC' === strtoupper( $atts['order'] ) );
 
 		$query = new WP_Query( array(
 			'post_type'      => 'post',
@@ -76,13 +75,6 @@ class RSU_Shortcode {
 				$when = (int) get_post_time( 'U', false, $post_id );
 			}
 
-			$vehicle_labels = array();
-			foreach ( RSU_Platforms::get_active( $post_id ) as $slug ) {
-				if ( isset( $all_vehicles[ $slug ] ) ) {
-					$vehicle_labels[] = $all_vehicles[ $slug ]['label'];
-				}
-			}
-
 			$is_hotfix = (bool) get_post_meta( $post_id, '_rsu_is_hotfix', true );
 
 			$rows[ $post_id ] = array(
@@ -91,9 +83,10 @@ class RSU_Shortcode {
 				'version'        => get_the_title(),
 				'permalink'      => get_permalink(),
 				'released'       => (bool) $released,
-				'vehicle_labels' => $vehicle_labels,
+				'vehicles'       => RSU_Timeline::vehicles( $post_id ),
 				'parent_id'      => $is_hotfix ? (int) get_post_meta( $post_id, '_rsu_parent_release', true ) : 0,
-				'fixes'          => 0,
+				'excerpt'        => trim( (string) get_post_field( 'post_excerpt', $post_id ) ),
+				'fixes'          => array(),
 			);
 		}
 		wp_reset_postdata();
@@ -107,27 +100,36 @@ class RSU_Shortcode {
 			}
 			$releases[ $post_id ] = $row;
 		}
-		foreach ( $rows as $row ) {
+		foreach ( $rows as $post_id => $row ) {
 			if ( $row['parent_id'] && isset( $releases[ $row['parent_id'] ] ) ) {
-				$releases[ $row['parent_id'] ]['fixes']++;
+				$releases[ $row['parent_id'] ]['fixes'][] = $post_id;
 			}
 		}
 
 		// Ties fall back to post date so same-day releases keep publish order.
-		$releases = array_values( $releases );
-		usort( $releases, function ( $a, $b ) use ( $ascending ) {
+		$by_date = static function ( $a, $b ) use ( $ascending ) {
 			$cmp = $a['when'] <=> $b['when'];
 			if ( 0 === $cmp ) {
 				$cmp = $a['post_time'] <=> $b['post_time'];
 			}
 			return $ascending ? $cmp : -$cmp;
-		} );
+		};
+		usort( $releases, $by_date );
 
-		$latest = $ascending ? $releases[ count( $releases ) - 1 ] : $releases[0];
+		$latest_key = $ascending ? count( $releases ) - 1 : 0;
+		$releases[ $latest_key ]['latest'] = true;
+
+		// The latest release's hotfixes get rows of their own, in their own
+		// year when one ships in January for a December release.
+		$entries = $releases;
+		foreach ( $releases[ $latest_key ]['fixes'] as $post_id ) {
+			$entries[] = array( 'hotfix_id' => $post_id ) + $rows[ $post_id ];
+		}
+		usort( $entries, $by_date );
 
 		$grouped = array();
-		foreach ( $releases as $release ) {
-			$grouped[ date_i18n( 'Y', $release['when'] ) ][] = $release;
+		foreach ( $entries as $entry ) {
+			$grouped[ date_i18n( 'Y', $entry['when'] ) ][] = $entry;
 		}
 
 		// Years past the first few are folded behind a button by the script.
@@ -139,44 +141,29 @@ class RSU_Shortcode {
 		ob_start();
 		?>
 		<div class="rsu-history" id="<?php echo esc_attr( $uid ); ?>">
-			<div class="rsu-history__latest">
-				<div class="rsu-history__latest-text">
-					<p class="rsu-history__latest-label">Latest update</p>
-					<p class="rsu-history__latest-version"><?php echo esc_html( $latest['version'] ); ?></p>
-					<p class="rsu-history__latest-meta">
-						<?php
-						echo esc_html( ( $latest['released'] ? 'Released ' : 'In early access since ' ) . date_i18n( 'F j, Y', $latest['when'] ) );
-						if ( $latest['vehicle_labels'] ) {
-							echo ' &middot; ' . esc_html( $this->join_and( $latest['vehicle_labels'] ) );
-						}
-						?>
-					</p>
-				</div>
-				<a class="rsu-history__latest-btn" href="<?php echo esc_url( $latest['permalink'] ); ?>">Read the release notes</a>
-			</div>
-
-			<?php foreach ( $grouped as $year => $year_releases ) : ?>
+			<?php foreach ( $grouped as $year => $year_entries ) : ?>
 				<?php
 				$year     = (string) $year;
 				$is_older = in_array( $year, $older, true );
 				$head_id  = $uid . '-' . $year;
-				$count    = count( $year_releases );
+				$count    = count( array_filter( $year_entries, static function ( $entry ) {
+					return empty( $entry['hotfix_id'] );
+				} ) );
 				?>
 				<section class="rsu-history__year<?php echo $is_older ? ' rsu-history__year--older' : ''; ?>" aria-labelledby="<?php echo esc_attr( $head_id ); ?>">
 					<div class="rsu-history__year-head">
 						<h2 class="rsu-history__year-label" id="<?php echo esc_attr( $head_id ); ?>" tabindex="-1"><?php echo esc_html( $year ); ?></h2>
-						<span class="rsu-history__year-count"><?php echo esc_html( sprintf( '%d release%s', $count, 1 === $count ? '' : 's' ) ); ?></span>
+						<?php if ( $count ) : ?>
+							<span class="rsu-history__year-count"><?php echo esc_html( sprintf( '%d release%s', $count, 1 === $count ? '' : 's' ) ); ?></span>
+						<?php endif; ?>
 					</div>
-					<ul class="rsu-history__list">
-						<?php foreach ( $year_releases as $release ) : ?>
-							<li class="rsu-history__row">
-								<a class="rsu-history__version" href="<?php echo esc_url( $release['permalink'] ); ?>"><?php echo esc_html( $release['version'] ); ?></a>
-								<span class="rsu-history__fixes"><?php echo $release['fixes'] ? esc_html( sprintf( '%d hotfix%s', $release['fixes'], 1 === $release['fixes'] ? '' : 'es' ) ) : ''; ?></span>
-								<span class="rsu-history__vehicles"><?php echo esc_html( implode( ', ', $release['vehicle_labels'] ) ); ?></span>
-								<time class="rsu-history__date" datetime="<?php echo esc_attr( gmdate( 'Y-m-d', $release['when'] ) ); ?>"<?php echo $release['released'] ? '' : ' title="Early access"'; ?>><?php echo esc_html( date_i18n( 'M j', $release['when'] ) ); ?></time>
-							</li>
-						<?php endforeach; ?>
-					</ul>
+					<ol class="rsu-tl">
+						<?php
+						foreach ( $year_entries as $entry ) {
+							$this->render_entry( $entry );
+						}
+						?>
+					</ol>
 				</section>
 			<?php endforeach; ?>
 
@@ -191,14 +178,42 @@ class RSU_Shortcode {
 	}
 
 	/**
-	 * "A", "A and B", "A, B and C".
+	 * Print one entry: a hotfix, the latest release, or an earlier release.
 	 *
-	 * @param string[] $items Labels.
-	 * @return string
+	 * @param array $entry Row built in render().
 	 */
-	private function join_and( array $items ) {
-		$last = array_pop( $items );
-		return $items ? implode( ', ', $items ) . ' and ' . $last : (string) $last;
+	private function render_entry( $entry ) {
+		if ( ! empty( $entry['hotfix_id'] ) ) {
+			RSU_Timeline::render_event( RSU_Timeline::hotfix_event( $entry['hotfix_id'] ), 'M j' );
+			return;
+		}
+
+		$event = array(
+			'date'    => gmdate( 'Y-m-d', $entry['when'] ),
+			'version' => $entry['version'],
+		);
+
+		if ( empty( $entry['latest'] ) ) {
+			$fixes = count( $entry['fixes'] );
+			$note  = array( $entry['vehicles'], $fixes ? sprintf( '%d hotfix%s', $fixes, 1 === $fixes ? '' : 'es' ) : '' );
+
+			$event['url']   = $entry['permalink'];
+			$event['title'] = $entry['released'] ? '' : 'Early access';
+			$event['note']  = implode( ' · ', array_filter( $note ) );
+			RSU_Timeline::render_event( $event, 'M j' );
+			return;
+		}
+
+		$event['current'] = true;
+		$event['note']    = implode( ' · ', array_filter( array( $entry['released'] ? 'Latest update' : 'Early access', $entry['vehicles'] ) ) );
+
+		$body = '';
+		if ( '' !== $entry['excerpt'] ) {
+			$body .= '<p class="rsu-history__summary">' . esc_html( wp_trim_words( $entry['excerpt'], 30 ) ) . '</p>';
+		}
+		$body .= '<a class="rsu-history__latest-btn" href="' . esc_url( $entry['permalink'] ) . '">Read the release notes</a>';
+
+		RSU_Timeline::render_event( $event, 'M j', $body );
 	}
 
 	/**
