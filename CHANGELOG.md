@@ -2,6 +2,16 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.44.0] - 2026-12-29
+
+### Changed
+- **Shorter top on update pages.** Both dates sit on one line, "Released Dec 16 · Early access Dec 11, 2026". The picked vehicle's hotfixes are links on the right of the vehicle bar, and the build number moved below the notes.
+- With one vehicle there is no bar. Its name and any hotfixes sit on the dates line.
+- A hotfix page reads "Hotfix for 2026.46 · R2 · Dec 29, 2026". The intro under the title is left out when the notes say the same thing word for word; it stays in search descriptions and cards.
+
+### Removed
+- The Sections menu. Links to a section still work.
+
 ## [2.43.1] - 2026-12-29
 
 ### Changed

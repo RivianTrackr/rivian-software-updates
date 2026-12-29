@@ -50,7 +50,6 @@
     containers.forEach(function (container) {
       setupOffset(container);
       setupTabs(container);
-      setupJump(container);
       setupAnchors(container);
     });
   }
@@ -230,7 +229,9 @@
       }
     }
 
-    refreshJump(container);
+    container.querySelectorAll('.rsu-hotfixes').forEach(function (list) {
+      list.hidden = list.dataset.platform !== platform;
+    });
   }
 
   /**
@@ -319,47 +320,8 @@
   }
 
   /**
-   * The "Sections" dropdown in the bar lists the visible vehicle's sections
-   * (read from that panel's hidden jump list) and scrolls to the one picked.
-   */
-  function refreshJump(container) {
-    var select = container.querySelector('.rsu-jump');
-    if (!select) return;
-    var panel = container.querySelector('.rsu-panel:not([hidden])') || container.querySelector('.rsu-panel');
-    var links = panel ? panel.querySelectorAll('.rsu-toc__link') : [];
-    var wrap = select.closest('.rsu-jump-wrap');
-
-    while (select.options.length > 1) select.remove(1);
-    Array.prototype.forEach.call(links, function (link) {
-      var option = document.createElement('option');
-      option.value = link.getAttribute('href');
-      option.textContent = link.textContent;
-      select.appendChild(option);
-    });
-    select.selectedIndex = 0;
-    if (wrap) wrap.hidden = links.length < 3;
-  }
-
-  function setupJump(container) {
-    var select = container.querySelector('.rsu-jump');
-    if (!select) return;
-    refreshJump(container);
-    select.addEventListener('change', function () {
-      var hash = select.value.replace('#', '');
-      select.selectedIndex = 0;
-      if (!isSlug(hash)) return;
-      var target = container.querySelector('#' + hash);
-      if (!target) return;
-      target.scrollIntoView({ block: 'start' });
-      history.replaceState(null, '', '#' + hash);
-    });
-  }
-
-  /**
    * Section links inside a hidden panel cannot be scrolled to by the browser
    * on load, so once the right tab is active, finish the jump ourselves.
-   * Jump-list clicks inside a panel are left to the browser; the target is
-   * already visible.
    */
   function setupAnchors(container) {
     var hash = window.location.hash.replace('#', '');
