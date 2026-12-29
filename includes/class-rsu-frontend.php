@@ -184,23 +184,9 @@ class RSU_Frontend {
 			)
 			: null;
 
-		// A base release lists the patches that shipped on top of it, so the
-		// relationship reads both ways: the hotfix points up, the base points
-		// down. Each entry carries the exact builds the patch delivered.
-		$patches = array();
-		if ( ! $is_hotfix ) {
-			foreach ( RSU_Builds::get_patches( $post_id ) as $patch ) {
-				$released  = get_post_meta( $patch->ID, '_rsu_date_released', true );
-				$noticed   = get_post_meta( $patch->ID, '_rsu_date_noticed', true );
-				$when      = $released ? $released : $noticed;
-				$patches[] = array(
-					'title'  => get_the_title( $patch->ID ),
-					'url'    => get_permalink( $patch->ID ),
-					'date'   => RSU_Dates::format( $when ),
-					'builds' => RSU_Builds::describe( RSU_Builds::get( $patch->ID ) ),
-				);
-			}
-		}
+		// A base release links to the hotfixes that shipped on top of it, in
+		// the panel of each vehicle the hotfix is for.
+		$patches = $is_hotfix ? array() : self::patches_by_vehicle( $post_id, $active_vehicles );
 
 		if ( ! in_array( $default, $active_vehicles, true ) ) {
 			$default = $active_vehicles[0];
@@ -233,33 +219,6 @@ class RSU_Frontend {
 					<?php else : ?>
 						<span class="rsu-hotfix-banner__text">Patch release</span>
 					<?php endif; ?>
-				</div>
-			<?php elseif ( ! empty( $patches ) ) : ?>
-				<div class="rsu-patches">
-					<span class="rsu-patches__label">
-						<span class="rsu-patches__badge"><?php echo 1 === count( $patches ) ? 'Patched' : (int) count( $patches ) . ' patches'; ?></span>
-						This release was followed by
-					</span>
-					<?php foreach ( $patches as $patch ) : ?>
-						<a class="rsu-patch" href="<?php echo esc_url( $patch['url'] ); ?>">
-							<span class="rsu-patch__title"><?php echo esc_html( $patch['title'] ); ?></span>
-							<?php if ( ! empty( $patch['builds'] ) ) : ?>
-								<span class="rsu-patch__builds">
-									<?php foreach ( $patch['builds'] as $build ) : ?>
-										<span class="rsu-patch__build">
-											<?php if ( '' !== $build['label'] ) : ?>
-												<span class="rsu-patch__build-label"><?php echo esc_html( $build['label'] ); ?></span>
-											<?php endif; ?>
-											<span class="rsu-patch__build-value"><?php echo esc_html( $build['value'] ); ?></span>
-										</span>
-									<?php endforeach; ?>
-								</span>
-							<?php endif; ?>
-							<?php if ( '' !== $patch['date'] ) : ?>
-								<span class="rsu-patch__date"><?php echo esc_html( $patch['date'] ); ?></span>
-							<?php endif; ?>
-						</a>
-					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
 
@@ -391,19 +350,29 @@ class RSU_Frontend {
 					<?php echo $is_default ? '' : 'hidden'; ?>>
 					<div class="rsu-panel__content">
 						<?php
-						$v_builds = isset( $builds[ $slug ] ) && is_array( $builds[ $slug ] ) ? $builds[ $slug ] : array();
-						if ( $v_builds ) :
+						$v_builds  = isset( $builds[ $slug ] ) ? RSU_Builds::summary( $builds[ $slug ], $gen_labels ) : '';
+						$v_patches = isset( $patches[ $slug ] ) ? $patches[ $slug ] : array();
+						if ( '' !== $v_builds || $v_patches ) :
 							?>
-							<div class="rsu-builds">
-								<?php foreach ( $v_builds as $g_slug => $build ) : ?>
-									<span class="rsu-build">
-										<?php if ( $multi_gen && isset( $gen_labels[ $g_slug ] ) ) : ?>
-											<span class="rsu-build__label"><?php echo esc_html( $gen_labels[ $g_slug ] ); ?></span>
-										<?php endif; ?>
-										<span class="rsu-build__value"><?php echo esc_html( $build ); ?></span>
-									</span>
+							<dl class="rsu-versions">
+								<?php if ( '' !== $v_builds ) : ?>
+									<div class="rsu-versions__row">
+										<dt>Build</dt>
+										<dd><span class="rsu-versions__build"><?php echo esc_html( $v_builds ); ?></span></dd>
+									</div>
+								<?php endif; ?>
+								<?php foreach ( $v_patches as $patch ) : ?>
+									<div class="rsu-versions__row">
+										<dt>Hotfix</dt>
+										<dd>
+											<a class="rsu-versions__build" href="<?php echo esc_url( $patch['url'] ); ?>"><?php echo esc_html( $patch['build'] ); ?></a>
+											<?php if ( '' !== $patch['date'] ) : ?>
+												<time datetime="<?php echo esc_attr( $patch['datetime'] ); ?>"><?php echo esc_html( $patch['date'] ); ?></time>
+											<?php endif; ?>
+										</dd>
+									</div>
 								<?php endforeach; ?>
-							</div>
+							</dl>
 						<?php endif; ?>
 
 						<?php if ( count( $anchors ) >= 3 ) : ?>
@@ -456,6 +425,44 @@ class RSU_Frontend {
 		<?php
 		$html = ob_get_clean();
 		return $html;
+	}
+
+	/**
+	 * Hotfixes for a base release, grouped by the vehicles they are for.
+	 *
+	 * A hotfix that names none of this release's vehicles is listed for all
+	 * of them, so its link never disappears from the page.
+	 *
+	 * @param int      $post_id  Base release post ID.
+	 * @param string[] $vehicles Active vehicle slugs of the base release.
+	 * @return array `[vehicle] => list of array{ build, url, date, datetime }`, oldest first.
+	 */
+	private static function patches_by_vehicle( $post_id, $vehicles ) {
+		$out = array();
+
+		foreach ( RSU_Builds::get_patches( $post_id ) as $patch ) {
+			$builds   = RSU_Builds::get( $patch->ID );
+			$released = get_post_meta( $patch->ID, '_rsu_date_released', true );
+			$when     = $released ? $released : get_post_meta( $patch->ID, '_rsu_date_noticed', true );
+			$targets  = array_intersect( $vehicles, RSU_Platforms::get_active( $patch->ID ) );
+
+			foreach ( $targets ? $targets : $vehicles as $slug ) {
+				// Generations on different builds share one page, so the link
+				// uses its title and the page lists each build.
+				$build = isset( $builds[ $slug ] ) && 1 === count( array_unique( $builds[ $slug ] ) )
+					? RSU_Builds::summary( $builds[ $slug ], RSU_Platforms::get_generations( $slug ) )
+					: '';
+
+				$out[ $slug ][] = array(
+					'build'    => '' !== $build ? $build : get_the_title( $patch->ID ),
+					'url'      => get_permalink( $patch->ID ),
+					'date'     => RSU_Dates::format( $when ),
+					'datetime' => $when,
+				);
+			}
+		}
+
+		return $out;
 	}
 
 	/**
