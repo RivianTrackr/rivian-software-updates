@@ -114,7 +114,7 @@
       var y;
       var bar = container.querySelector('.rsu-bar');
       if (bar && isPinned(container, bar)) {
-        var firstPanel = container.querySelector('.rsu-panel');
+        var firstPanel = container.querySelector('.rsu-panel:not([hidden])');
         y = firstPanel.getBoundingClientRect().top + window.scrollY - stickyOffset(container) - bar.offsetHeight;
       }
       activateTab(container, platform, true, y);
@@ -229,8 +229,8 @@
       }
     }
 
-    container.querySelectorAll('.rsu-hotfixes').forEach(function (list) {
-      list.hidden = list.dataset.platform !== platform;
+    container.querySelectorAll('.rsu-adjacent').forEach(function (nav) {
+      nav.hidden = nav.dataset.platform !== platform;
     });
   }
 

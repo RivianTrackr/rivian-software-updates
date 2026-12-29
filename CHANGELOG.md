@@ -2,6 +2,18 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.45.0] - 2026-12-29
+
+### Changed
+- **One timeline for software updates.** Update pages, hotfix pages and the updates page share it: dates on one side, what happened on the other, newest first, and a gold dot on the page you are reading.
+- An update page lists its hotfixes, its release and its early access. The dates line and the hotfix links in the vehicle bar are gone.
+- A hotfix page puts its notes on its own entry, above a link to the release it fixes and next to any other hotfix for that release.
+- The updates page has no card and no boxed lists. The latest release has its one-sentence summary and the "Read the release notes" button, with its hotfixes above it. Every other release is one line.
+- The previous and next links leave out pages the timeline already links to.
+
+### Fixed
+- Switching back to the first vehicle from far down the page now lands at the top of its notes.
+
 ## [2.44.0] - 2026-12-29
 
 ### Changed
