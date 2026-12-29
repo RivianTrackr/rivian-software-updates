@@ -21,9 +21,45 @@ class RSU_Frontend {
 		add_action( 'wp_footer', array( $this, 'maybe_enqueue_js' ) );
 		add_action( 'blocksy:hero:description:before', array( $this, 'hold_repeated_intro' ) );
 		add_action( 'blocksy:hero:description:after', array( $this, 'drop_repeated_intro' ) );
+		add_filter( 'aioseo_eeat_author_bio_inject', array( $this, 'skip_author_bio' ), 10, 2 );
 		add_filter( 'aioseo_description_context', array( $this, 'aioseo_clean_content' ) );
 		add_filter( 'aioseo_og_description_context', array( $this, 'aioseo_clean_content' ) );
 		add_filter( 'aioseo_twitter_description_context', array( $this, 'aioseo_clean_content' ) );
+	}
+
+	/**
+	 * Leave AIOSEO's author bio off update pages.
+	 *
+	 * The notes are Rivian's words and a hotfix is shorter than the bio, so
+	 * render_byline() prints one line instead. Author markup is unaffected.
+	 *
+	 * @param bool    $inject Whether AIOSEO adds the bio.
+	 * @param WP_Post $post   Post being shown.
+	 * @return bool
+	 */
+	public function skip_author_bio( $inject, $post ) {
+		if ( get_post_meta( $post->ID, '_rsu_is_update', true ) && RSU_Platforms::get_active( $post->ID ) ) {
+			return false;
+		}
+		return $inject;
+	}
+
+	/**
+	 * Print "Published by" and the author, linked to their page.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	private static function render_byline( $post_id ) {
+		$author_id = (int) get_post_field( 'post_author', $post_id );
+		$name      = $author_id ? get_the_author_meta( 'display_name', $author_id ) : '';
+		if ( '' === $name ) {
+			return;
+		}
+		printf(
+			'<p class="rsu-byline">Published by <a href="%s" rel="author">%s</a></p>',
+			esc_url( get_author_posts_url( $author_id ) ),
+			esc_html( $name )
+		);
 	}
 
 	/**
@@ -273,6 +309,8 @@ class RSU_Frontend {
 			foreach ( $active_vehicles as $slug ) {
 				$this->render_adjacent( $post_id, $slug, $linked, $slug === $default );
 			}
+
+			self::render_byline( $post_id );
 			?>
 		</div>
 		<?php
