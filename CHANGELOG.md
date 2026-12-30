@@ -2,6 +2,13 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.46.0] - 2026-12-29
+
+### Changed
+- **The updates page answers first.** A card on top shows the current update and the next one, and the timeline moves below it under "All updates". Asked for by a reader.
+- **Next update** fills in by itself: an update with an early access date and no public release date shows there until it ships. Before that it says "Not announced yet", with an optional sentence you write between `[rsu_history]` and `[/rsu_history]`.
+- When R1 and R2 are on different updates, the card names both.
+
 ## [2.45.1] - 2026-12-29
 
 ### Changed

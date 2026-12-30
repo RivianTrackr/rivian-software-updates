@@ -740,8 +740,8 @@
 
 
 /* === History ([rsu_history] shortcode) ===
-   The timeline grouped by year. The newest release has a sentence and the
-   gold button; every other release is one line, linked as a whole row. */
+   A card with the current update and the next one, then the timeline grouped
+   by year: one line per release, linked as a whole row. */
 
 .rsu-history {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -759,42 +759,194 @@
 }
 
 .rsu-history p,
-.rsu-history h2 {
+.rsu-history h2,
+.rsu-history h3 {
 	margin: 0;
 	padding: 0;
 }
 
-/* The newest release */
-.rsu-history .rsu-tl__event[aria-current] {
-	line-height: 26px;
+/* The card: the current update, and what's next */
+.rsu-now {
+	display: grid;
+	grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+	margin: 8px 0 36px;
+	background: var(--rsu-bg-card);
+	border: 1px solid var(--rsu-border);
+	border-radius: var(--rsu-radius);
+	overflow: hidden;
 }
 
-.rsu-history .rsu-tl__event[aria-current]:not(:last-child) {
-	padding-bottom: 28px;
+.rsu-now > section {
+	min-width: 0;
+	padding: 24px;
 }
 
-.rsu-history .rsu-tl__event[aria-current]::before {
-	top: 7px;
+.rsu-now > .rsu-now__next {
+	border-inline-start: 1px solid var(--rsu-border);
 }
 
-.rsu-history .rsu-tl__event[aria-current]::after {
-	top: 19px;
+.rsu-history .rsu-now__label {
+	margin-bottom: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	letter-spacing: 0;
+	color: var(--rsu-text-secondary);
 }
 
-.rsu-history .rsu-tl__event[aria-current] .rsu-tl__version {
-	font-size: 20px;
-	letter-spacing: -0.3px;
+.rsu-now .rsu-now__version {
+	font-family: var(--rsu-mono);
+	font-size: 26px;
+	font-weight: 600;
+	line-height: 34px;
+	letter-spacing: -0.7px;
+	color: var(--rsu-text-heading);
 }
 
-.rsu-history .rsu-history__summary {
-	margin: 4px 0 14px;
+.rsu-now .rsu-now__current .rsu-now__version {
+	font-size: 36px;
+	line-height: 44px;
+	letter-spacing: -1.1px;
+}
+
+.rsu-now .rsu-now__meta {
+	margin-top: 2px;
+	font-size: 13px;
+	line-height: 20px;
+	color: var(--rsu-text-muted);
+}
+
+.rsu-now__meta time {
+	font-family: var(--rsu-mono);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.rsu-now__meta + .rsu-now__version {
+	margin-top: 16px;
+}
+
+.rsu-now .rsu-now__summary {
+	margin-top: 10px;
 	font-size: 16px;
-	line-height: 1.55;
+	line-height: 1.5;
 	color: var(--rsu-text-secondary);
 	text-wrap: pretty;
 }
 
-/* Every other row is one link, underlined on hover. */
+.rsu-now .rsu-now__next .rsu-now__summary {
+	font-size: 15px;
+}
+
+.rsu-now .rsu-now__none {
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 34px;
+	color: var(--rsu-text-heading);
+}
+
+.rsu-now .rsu-now__also {
+	margin-top: 16px;
+}
+
+.rsu-now .rsu-now__also + .rsu-now__also {
+	margin-top: 20px;
+}
+
+.rsu-history .rsu-now p a {
+	position: relative;
+	color: var(--rsu-text-heading);
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: var(--rsu-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+.rsu-history .rsu-now .rsu-now__version a {
+	font-weight: 600;
+	text-underline-offset: 5px;
+}
+
+/* 40px tap area. */
+.rsu-now p a::before {
+	content: "";
+	position: absolute;
+	inset: -13px -4px;
+}
+
+.rsu-now .rsu-now__version a::before {
+	inset: -6px -4px;
+}
+
+.rsu-history .rsu-now p a:hover {
+	color: var(--rsu-accent-text);
+}
+
+.rsu-now a:focus-visible {
+	outline: 2px solid var(--rsu-focus);
+	outline-offset: 2px;
+}
+
+.rsu-now__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	margin-top: 16px;
+	padding: 10px 18px;
+	border-radius: 8px;
+	background: var(--rsu-accent);
+	color: var(--rsu-text-on-accent);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background var(--rsu-transition);
+}
+
+.rsu-now__btn:hover {
+	background: var(--rsu-accent-hover);
+	color: var(--rsu-text-on-accent);
+}
+
+@container (max-width: 640px) {
+	.rsu-now {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.rsu-now > section {
+		padding: 18px 16px;
+	}
+
+	.rsu-now > .rsu-now__next {
+		border-inline-start: 0;
+		border-top: 1px solid var(--rsu-border);
+	}
+
+	.rsu-now .rsu-now__none {
+		font-size: 16px;
+		line-height: 24px;
+	}
+
+	.rsu-now .rsu-now__none + .rsu-now__summary {
+		margin-top: 4px;
+	}
+
+	.rsu-now__btn {
+		width: 100%;
+	}
+}
+
+.rsu-history .rsu-history__title {
+	margin-bottom: 20px;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.3px;
+	color: var(--rsu-text-heading);
+}
+
+/* Every row is one link, underlined on hover. */
 .rsu-history .rsu-tl__what a.rsu-tl__link {
 	position: static;
 	text-decoration-line: none;
@@ -813,27 +965,6 @@
 	bottom: -9px;
 }
 
-.rsu-history__latest-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 44px;
-	padding: 10px 18px;
-	border-radius: 8px;
-	background: var(--rsu-accent);
-	color: var(--rsu-text-on-accent);
-	font-size: 14px;
-	font-weight: 600;
-	text-decoration: none;
-	transition: background var(--rsu-transition);
-}
-
-.rsu-history__latest-btn:hover {
-	background: var(--rsu-accent-hover);
-	color: var(--rsu-text-on-accent);
-}
-
-.rsu-history__latest-btn:focus-visible,
 .rsu-history__more-btn:focus-visible {
 	outline: 2px solid var(--rsu-focus);
 	outline-offset: 2px;
@@ -844,8 +975,8 @@
 	margin-top: 28px;
 }
 
-.rsu-history__year:first-child {
-	margin-top: 8px;
+.rsu-history__title + .rsu-history__year {
+	margin-top: 0;
 }
 
 .rsu-history__year-head {
@@ -892,12 +1023,6 @@
 
 	.rsu-history__more {
 		padding-inline-start: 164px;
-	}
-}
-
-@media (max-width: 600px) {
-	.rsu-history__latest-btn {
-		width: 100%;
 	}
 }
 
@@ -1132,7 +1257,7 @@
 
 
 	.rsu-widget-latest,
-	.rsu-history__latest-btn,
+	.rsu-now__btn,
 	.rsu-history__more-btn {
 		transition: none;
 	}
