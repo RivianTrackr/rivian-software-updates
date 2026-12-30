@@ -14,6 +14,7 @@
  *   years  — How many years show before a "Show … and earlier" button
  *            (default 2; 0 shows every year). Without JavaScript every year
  *            shows.
+ *   guess  — "no" leaves out our guess at the next version (default "yes").
  *
  * Text between [rsu_history] and [/rsu_history] shows under "Next update"
  * until a next version is known. Links are kept.
@@ -41,6 +42,7 @@ class RSU_Shortcode {
 			'limit' => -1,
 			'order' => 'DESC',
 			'years' => 2,
+			'guess' => 'yes',
 		), $atts, 'rsu_history' );
 
 		$ascending = ( 'ASC' === strtoupper( $atts['order'] ) );
@@ -92,6 +94,8 @@ class RSU_Shortcode {
 				'noticed'        => (bool) RSU_Dates::timestamp( $date_noticed ),
 				'platforms'      => RSU_Platforms::get_active( $post_id ),
 				'vehicles'       => RSU_Timeline::vehicles( $post_id ),
+				'seen'           => $date_noticed ? RSU_Dates::timestamp( $date_noticed ) : $when,
+				'is_hotfix'      => $is_hotfix,
 				'parent_id'      => $is_hotfix ? (int) get_post_meta( $post_id, '_rsu_parent_release', true ) : 0,
 				'excerpt'        => trim( (string) get_post_field( 'post_excerpt', $post_id ) ),
 				'fixes'          => array(),
@@ -163,6 +167,18 @@ class RSU_Shortcode {
 		$rows[ $current['id'] ] = $current;
 		$note                   = trim( wp_kses( (string) $content, array( 'a' => array( 'href' => true ) ) ) );
 
+		// With nothing in early access, guess what comes next.
+		$guess = null;
+		if ( ! $upcoming && 'no' !== $atts['guess'] ) {
+			$mains = array_filter( $rows, static function ( $row ) {
+				return ! $row['is_hotfix'];
+			} );
+			$guess = RSU_Forecast::next( array_column( $mains, 'seen', 'version' ) );
+			if ( $guess ) {
+				RSU_Forecast::plan_end( $guess['ends'] );
+			}
+		}
+
 		// The current release's hotfixes get rows of their own, in their own
 		// year when one ships in January for a December release.
 		$entries = $releases;
@@ -185,7 +201,7 @@ class RSU_Shortcode {
 		ob_start();
 		?>
 		<div class="rsu-history" id="<?php echo esc_attr( $uid ); ?>">
-			<?php $this->render_card( $rows, $current['id'], $also, $upcoming, $note ); ?>
+			<?php $this->render_card( $rows, $current['id'], $also, $upcoming, $guess, $note ); ?>
 			<h2 class="rsu-history__title">All updates</h2>
 			<?php foreach ( $grouped as $year => $year_entries ) : ?>
 				<?php
@@ -231,9 +247,10 @@ class RSU_Shortcode {
 	 * @param int[]   $also     Post IDs of the newest release for vehicles the
 	 *                          current one leaves out.
 	 * @param array[] $upcoming Releases not public yet.
+	 * @param array|null $guess Our guess, from RSU_Forecast::next().
 	 * @param string  $note     Shown while no next version is known. Escaped.
 	 */
-	private function render_card( $rows, $current, $also, $upcoming, $note ) {
+	private function render_card( $rows, $current, $also, $upcoming, $guess, $note ) {
 		$row = $rows[ $current ];
 		?>
 		<div class="rsu-now">
@@ -258,6 +275,9 @@ class RSU_Shortcode {
 				<h2 class="rsu-now__label">Next update</h2>
 				<?php if ( ! $upcoming ) : ?>
 					<p class="rsu-now__none">Not announced yet</p>
+					<?php if ( $guess ) : ?>
+						<p class="rsu-now__summary"><?php echo esc_html( sprintf( 'Our guess is %s, with early access in %s.', $guess['version'], $guess['months'] ) ); ?></p>
+					<?php endif; ?>
 					<?php if ( '' !== $note ) : ?>
 						<p class="rsu-now__summary"><?php echo $note; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- through wp_kses() in render(). ?></p>
 					<?php endif; ?>

@@ -59,6 +59,9 @@ class RSU_Cache {
 		// after the response has been sent.
 		add_action( 'shutdown', array( $this, 'run_pending_purge' ), 5 );
 
+		// The updates page drops a guess at the next version once its month is over.
+		add_action( RSU_Forecast::ENDED_HOOK, array( $this, 'queue_purge' ), 10, 0 );
+
 		// "Purge Cache Now" button on the settings screen.
 		add_action( 'admin_post_rsu_purge_cache', array( $this, 'handle_manual_purge' ) );
 	}
