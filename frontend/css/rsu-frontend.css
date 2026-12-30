@@ -176,14 +176,11 @@
 }
 
 .rsu-tl__version {
-	font-family: var(--rsu-mono);
 	font-variant-numeric: tabular-nums;
-	font-size: 14px;
 }
 
 .rsu-tl__note {
 	margin-inline-start: 4px;
-	font-size: 13px;
 	font-weight: 500;
 	color: var(--rsu-text-muted);
 	white-space: nowrap;
@@ -315,7 +312,6 @@
 }
 
 .rsu-build span {
-	font-family: var(--rsu-mono);
 	color: var(--rsu-text);
 	white-space: nowrap;
 }
@@ -848,8 +844,6 @@
 }
 
 .rsu-now__meta time {
-	font-family: var(--rsu-mono);
-	font-size: 12px;
 	white-space: nowrap;
 }
 

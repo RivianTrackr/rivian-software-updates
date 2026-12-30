@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.47.2] - 2026-12-29
+
+### Fixed
+- Lines that join words with a date or version use one font at one size: the current and next card, timeline entries and the build line. Timeline dates keep their own column and font.
+
 ## [2.47.1] - 2026-12-29
 
 ### Fixed
