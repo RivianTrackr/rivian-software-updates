@@ -19,8 +19,8 @@ class RSU_Frontend {
 		add_filter( 'the_content', array( $this, 'render_update_content' ), 20 );
 		add_filter( 'get_the_excerpt', array( $this, 'fallback_excerpt' ), 5, 2 );
 		add_action( 'wp_footer', array( $this, 'maybe_enqueue_js' ) );
-		add_action( 'blocksy:hero:description:before', array( $this, 'hold_repeated_intro' ) );
-		add_action( 'blocksy:hero:description:after', array( $this, 'drop_repeated_intro' ) );
+		add_action( 'blocksy:hero:description:before', array( $this, 'hold_intro' ) );
+		add_action( 'blocksy:hero:description:after', array( $this, 'drop_intro' ) );
 		add_filter( 'aioseo_eeat_author_bio_inject', array( $this, 'skip_author_bio' ), 10, 2 );
 		add_filter( 'aioseo_description_context', array( $this, 'aioseo_clean_content' ) );
 		add_filter( 'aioseo_og_description_context', array( $this, 'aioseo_clean_content' ) );
@@ -63,55 +63,24 @@ class RSU_Frontend {
 	}
 
 	/**
-	 * Leave the intro under the title out when the notes say the same thing.
+	 * Leave the excerpt out from under the title, so the notes come first.
 	 *
-	 * A one-line hotfix uses its only note as the excerpt, so the theme prints
-	 * the sentence under the title and the notes print it again. The excerpt
-	 * itself stays, for search descriptions and cards.
+	 * It stays in search descriptions, cards and the updates page.
 	 */
-	public function hold_repeated_intro() {
-		$this->holding_intro = is_singular( 'post' ) && self::intro_repeats_notes( get_queried_object_id() );
+	public function hold_intro() {
+		$post_id             = is_singular( 'post' ) ? get_queried_object_id() : 0;
+		$this->holding_intro = $post_id && get_post_meta( $post_id, '_rsu_is_update', true ) && RSU_Platforms::get_active( $post_id );
 		if ( $this->holding_intro ) {
 			ob_start();
 		}
 	}
 
-	/** Discard what hold_repeated_intro() caught. */
-	public function drop_repeated_intro() {
+	/** Discard what hold_intro() caught. */
+	public function drop_intro() {
 		if ( $this->holding_intro ) {
 			ob_end_clean();
 			$this->holding_intro = false;
 		}
-	}
-
-	/**
-	 * Whether a post's excerpt appears word for word in its release notes.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return bool
-	 */
-	private static function intro_repeats_notes( $post_id ) {
-		if ( ! $post_id || ! get_post_meta( $post_id, '_rsu_is_update', true ) ) {
-			return false;
-		}
-
-		$words = static function ( $html ) {
-			$text = html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', $html ) ), ENT_QUOTES, 'UTF-8' );
-			return trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', mb_strtolower( $text ) ) );
-		};
-
-		$intro = $words( (string) get_post_field( 'post_excerpt', $post_id ) );
-		if ( '' === $intro ) {
-			return false;
-		}
-
-		foreach ( RSU_Platforms::get_active( $post_id ) as $slug ) {
-			if ( false !== strpos( ' ' . $words( self::vehicle_html( $post_id, $slug ) ) . ' ', ' ' . $intro . ' ' ) ) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	public function aioseo_clean_content( $content ) {
@@ -263,7 +232,6 @@ class RSU_Frontend {
 		// Raw title (not get_the_title) so the optional SEO H1 filter never
 		// rewrites the version used in markup/data attributes here.
 		$version   = get_post_field( 'post_title', $post_id );
-		$is_hotfix = (bool) get_post_meta( $post_id, '_rsu_is_hotfix', true );
 		$builds    = RSU_Builds::get( $post_id );
 
 		if ( ! in_array( $default, $active_vehicles, true ) ) {
@@ -282,30 +250,32 @@ class RSU_Frontend {
 
 		$events = RSU_Timeline::for_post( $post_id );
 
-		ob_start();
-		$this->render_notes( $post_id, $version, $active_vehicles, $default, $builds, $intro );
-		$notes = ob_get_clean();
-
 		// Pages the timeline already links to are left out of the links below.
 		$linked = array_filter( array_column( $events, 'url' ) );
 
 		ob_start();
 		?>
 		<div class="rsu-update" data-rsu-version="<?php echo esc_attr( $version ); ?>" data-rsu-default="<?php echo esc_attr( $default ); ?>">
-			<ol class="rsu-tl">
-				<?php
-				// A hotfix is short, so its notes sit on the timeline itself.
-				foreach ( $events as $event ) {
-					RSU_Timeline::render_event( $event, 'M j, Y', $is_hotfix && ! empty( $event['current'] ) ? $notes : '' );
-				}
-				?>
-			</ol>
+			<?php
+			RSU_Timeline::render_top( $post_id );
+			$this->render_notes( $post_id, $version, $active_vehicles, $default, $builds, $intro );
+			?>
+
+			<?php // One event would only repeat the date under the title. ?>
+			<?php if ( count( $events ) > 1 ) : ?>
+				<section class="rsu-when">
+					<h2 class="rsu-when__title">Timeline</h2>
+					<ol class="rsu-tl">
+						<?php
+						foreach ( $events as $event ) {
+							RSU_Timeline::render_event( $event );
+						}
+						?>
+					</ol>
+				</section>
+			<?php endif; ?>
 
 			<?php
-			if ( ! $is_hotfix ) {
-				echo $notes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_notes().
-			}
-
 			foreach ( $active_vehicles as $slug ) {
 				$this->render_adjacent( $post_id, $slug, $linked, $slug === $default );
 			}

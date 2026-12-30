@@ -3,7 +3,8 @@
  * The timeline shared by update pages, hotfix pages and the updates page.
  *
  * One line of events, newest first. A gold dot marks the page being read
- * (or, on the updates page, the newest release).
+ * (or, on the updates page, the current release). Update and hotfix pages open
+ * with two quiet lines and keep the timeline for after the notes.
  *
  * @package Rivian_Software_Updates
  */
@@ -74,6 +75,117 @@ class RSU_Timeline {
 		}
 
 		return $events;
+	}
+
+	/**
+	 * Print the lines under the title of an update page.
+	 *
+	 * First the vehicles and the date. Then what to read next: the current
+	 * update when this one is not it, or this update's hotfixes when it is.
+	 *
+	 * @param int $post_id Update post ID.
+	 */
+	public static function render_top( $post_id ) {
+		$is_hotfix = (bool) get_post_meta( $post_id, '_rsu_is_hotfix', true );
+		$released  = get_post_meta( $post_id, '_rsu_date_released', true );
+		$noticed   = get_post_meta( $post_id, '_rsu_date_noticed', true );
+		$vehicles  = self::vehicles( $post_id );
+		$when      = self::time( $released ? $released : $noticed, 'M j, Y' );
+
+		$first = array( esc_html( $is_hotfix ? 'Hotfix for ' . $vehicles : $vehicles ) );
+		if ( '' !== $when ) {
+			$first[] = ( $released ? '' : 'Early access ' ) . $when;
+		}
+		$lines = array( implode( ' · ', $first ) );
+
+		// A hotfix stands with the release it patches.
+		$base_id  = $is_hotfix ? (int) get_post_meta( $post_id, '_rsu_parent_release', true ) : $post_id;
+		$active   = RSU_Platforms::get_active( $post_id );
+		$newer    = array();
+		$currents = self::current_updates();
+		foreach ( $active as $slug ) {
+			if ( isset( $currents[ $slug ] ) && $currents[ $slug ] !== $base_id ) {
+				$newer[ $currents[ $slug ] ][] = strtoupper( $slug );
+			}
+		}
+
+		if ( ! $is_hotfix && count( array_merge( array(), ...array_values( $newer ) ) ) < count( $active ) ) {
+			$fixes = self::sort( array_map( static function ( $patch ) {
+				return self::hotfix_event( $patch->ID ) + array( 'public' => (bool) get_post_meta( $patch->ID, '_rsu_date_released', true ) );
+			}, RSU_Builds::get_patches( $post_id ) ) );
+			foreach ( $fixes as $fix ) {
+				$lines[] = self::link( $fix['url'], $fix['public'] ? 'Hotfix' : 'Early access hotfix', $fix['version'] ) . esc_html( ' for ' . $fix['note'] ) . ', ' . self::time( $fix['date'], 'M j' );
+			}
+		}
+
+		foreach ( $newer as $id => $names ) {
+			$label   = 'Current update' . ( count( $names ) < count( $active ) ? ' for ' . implode( ' and ', $names ) : '' );
+			$lines[] = esc_html( $label ) . ': ' . self::link( get_permalink( $id ), '', get_the_title( $id ) ) . ', ' . self::time( get_post_meta( $id, '_rsu_date_released', true ), 'M j' );
+		}
+		?>
+		<div class="rsu-top">
+			<?php foreach ( $lines as $line ) : ?>
+				<p><?php echo $line; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></p>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The newest public release for each vehicle, hotfixes aside.
+	 *
+	 * @return int[] Post IDs keyed by vehicle slug.
+	 */
+	private static function current_updates() {
+		$ids = get_posts( array(
+			'post_type'   => 'post',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+			'meta_key'    => '_rsu_is_update', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- about a hundred posts, page is cached.
+			'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		) );
+		update_meta_cache( 'post', $ids );
+
+		$found = array();
+		$dates = array();
+		foreach ( $ids as $id ) {
+			$when = RSU_Dates::timestamp( get_post_meta( $id, '_rsu_date_released', true ) );
+			if ( ! $when || get_post_meta( $id, '_rsu_is_hotfix', true ) ) {
+				continue;
+			}
+			foreach ( RSU_Platforms::get_active( $id ) as $slug ) {
+				if ( $when > ( $dates[ $slug ] ?? 0 ) ) {
+					$dates[ $slug ] = $when;
+					$found[ $slug ] = (int) $id;
+				}
+			}
+		}
+
+		return $found;
+	}
+
+	/**
+	 * A date as a time element, or '' without one.
+	 *
+	 * @param string $ymd    Y-m-d.
+	 * @param string $format Date format.
+	 * @return string Escaped HTML.
+	 */
+	private static function time( $ymd, $format ) {
+		$when = RSU_Dates::timestamp( $ymd );
+		return $when ? sprintf( '<time datetime="%s">%s</time>', esc_attr( gmdate( 'Y-m-d', $when ) ), esc_html( date_i18n( $format, $when ) ) ) : '';
+	}
+
+	/**
+	 * A linked version number, with any words before it inside the link.
+	 *
+	 * @param string $url     Address.
+	 * @param string $text    Words before the version, or empty.
+	 * @param string $version Version number.
+	 * @return string Escaped HTML.
+	 */
+	private static function link( $url, $text, $version ) {
+		return sprintf( '<a href="%s">%s<span>%s</span></a>', esc_url( $url ), '' !== $text ? esc_html( $text ) . ' ' : '', esc_html( $version ) );
 	}
 
 	/**
@@ -168,9 +280,8 @@ class RSU_Timeline {
 	 *     @type bool   $current Whether this event gets the gold dot.
 	 * }
 	 * @param string $format Date format.
-	 * @param string $body   HTML below the event, already escaped.
 	 */
-	public static function render_event( $event, $format = 'M j, Y', $body = '' ) {
+	public static function render_event( $event, $format = 'M j, Y' ) {
 		$event = array_merge(
 			array(
 				'date'    => '',
@@ -205,9 +316,6 @@ class RSU_Timeline {
 					<span class="rsu-tl__note"><?php echo esc_html( $event['note'] ); ?></span>
 				<?php endif; ?>
 			</div>
-			<?php if ( '' !== $body ) : ?>
-				<div class="rsu-tl__body"><?php echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller. ?></div>
-			<?php endif; ?>
 		</li>
 		<?php
 	}
