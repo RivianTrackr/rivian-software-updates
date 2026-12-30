@@ -102,7 +102,7 @@
 /* === Timeline ===
    Update pages, hotfix pages and the updates page. Date on the left, a dot
    on the line, what happened on the right. The gold dot marks the page being
-   read, or the newest release on the updates page. On a phone the line moves
+   read, or the current release on the updates page. On a phone the line moves
    to the left edge and the dates to the right. */
 
 .rsu-tl {
@@ -118,10 +118,6 @@
 	list-style: none;
 	margin: 0;
 	padding: 0;
-}
-
-.rsu-update .rsu-tl {
-	margin-bottom: 20px;
 }
 
 .rsu-tl .rsu-tl__event {
@@ -221,11 +217,6 @@
 	border-radius: 2px;
 }
 
-.rsu-tl__body {
-	grid-column: 2;
-	min-width: 0;
-}
-
 @media (max-width: 600px) {
 	.rsu-tl .rsu-tl__event {
 		display: flex;
@@ -246,32 +237,81 @@
 	.rsu-tl__date {
 		order: 2;
 	}
-
-	.rsu-tl__body {
-		order: 3;
-		flex: 0 0 100%;
-	}
 }
 
-/* A hotfix's own notes, on its entry. */
-.rsu-update .rsu-tl__body {
-	margin-top: 12px;
+/* After the notes on an update page. */
+.rsu-when {
+	margin-top: 40px;
+	padding-top: 28px;
+	border-top: 1px solid var(--rsu-border);
 }
 
-.rsu-tl__body .rsu-panel .rsu-panel__content {
-	padding-top: 0;
+.rsu-update .rsu-when__title {
+	margin: 0 0 20px;
+	padding: 0;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.3px;
+	color: var(--rsu-text-heading);
 }
 
-.rsu-tl__body .rsu-bar {
-	position: static;
-	margin: 0 0 16px;
-	padding-top: 0;
+
+/* === Under the title of an update page === */
+
+.rsu-top {
+	display: grid;
+	gap: 4px;
+	margin-bottom: 20px;
 }
 
-/* No vehicle bar: the notes follow the timeline directly. */
-.rsu-tl + .rsu-panel,
-.rsu-tl + .rsu-intro {
-	margin-top: 28px;
+.rsu-update .rsu-top p {
+	margin: 0;
+	font-size: 15px;
+	line-height: 24px;
+	color: var(--rsu-text-secondary);
+}
+
+.rsu-top time,
+.rsu-top a span {
+	font-family: var(--rsu-mono);
+	white-space: nowrap;
+}
+
+.rsu-top time {
+	font-size: 12px;
+}
+
+.rsu-top a span {
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+}
+
+.rsu-update .rsu-top a {
+	position: relative;
+	font-weight: 600;
+	color: var(--rsu-text-heading);
+	text-decoration: underline;
+	text-decoration-color: var(--rsu-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+/* 40px tap area. */
+.rsu-top a::before {
+	content: "";
+	position: absolute;
+	inset: -12px -6px;
+}
+
+.rsu-update .rsu-top a:hover {
+	color: var(--rsu-accent-text);
+}
+
+.rsu-top a:focus-visible {
+	outline: 2px solid var(--rsu-focus);
+	outline-offset: 2px;
+	border-radius: 2px;
 }
 
 

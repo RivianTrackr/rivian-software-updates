@@ -2,6 +2,13 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.47.0] - 2026-12-29
+
+### Changed
+- **Update and hotfix pages go straight to the release notes.** Two short lines sit under the title: the vehicles and date, then what to read next. On the current update that is its hotfixes. On an older update or hotfix it is the current update for that vehicle.
+- The timeline moves below the notes, under its own heading. It is left out when it would only repeat the date.
+- The excerpt no longer shows under the title. It still feeds search descriptions, cards and the updates page.
+
 ## [2.46.0] - 2026-12-29
 
 ### Changed
