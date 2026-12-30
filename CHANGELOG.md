@@ -2,6 +2,12 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.48.0] - 2026-12-30
+
+### Added
+- **Our guess at the next update.** While nothing is in early access, the updates page says which version we expect and in which month, under "Not announced yet". A real early access update replaces it.
+- The guess comes from the gaps between recent main updates. There is none when the gaps are uneven, across a New Year, or once the month has passed. `[rsu_history guess="no"]` turns it off.
+
 ## [2.47.2] - 2026-12-29
 
 ### Fixed
