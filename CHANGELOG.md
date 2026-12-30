@@ -2,6 +2,11 @@
 
 All notable changes to the Rivian Software Updates plugin will be documented in this file.
 
+## [2.47.1] - 2026-12-29
+
+### Fixed
+- The lines under the title on update and hotfix pages use one font at one size. Dates and versions were in a second font at two smaller sizes.
+
 ## [2.47.0] - 2026-12-29
 
 ### Changed

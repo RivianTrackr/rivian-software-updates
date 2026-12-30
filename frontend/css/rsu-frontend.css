@@ -272,19 +272,10 @@
 	color: var(--rsu-text-secondary);
 }
 
+/* These read as sentences, so dates and versions keep the text font. */
 .rsu-top time,
 .rsu-top a span {
-	font-family: var(--rsu-mono);
 	white-space: nowrap;
-}
-
-.rsu-top time {
-	font-size: 12px;
-}
-
-.rsu-top a span {
-	font-size: 14px;
-	font-variant-numeric: tabular-nums;
 }
 
 .rsu-update .rsu-top a {
